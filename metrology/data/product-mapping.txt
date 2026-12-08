@@ -1,0 +1,12 @@
+Source: Sol 3556 extension report, 2 December 2026 (author-supplied report, separate from GitHub snapshot).
+62 spatially guarded local SIFT correspondences; 40-pixel checkerboard tiles; 5-pixel border guard; 12.318 px minimum test-training separation.
+RMS, native DRXX pixels:
+Training-fitted empirical homography: 0.176675
+Published literal detector remap: 0.214300
+Centre-relative detector remap: 0.152811
+Detector pitch: 0.0074 mm
+Principal row/column: 608.811, 836.113
+Affine: [[135.154157,-0.038589],[0,135.135135]]
+Distortion centre row/column (mm): [0.262451,-0.250667]
+First radial coefficient: 1.513695e-4; higher coefficients zero.
+Raw subframe corner origin sample/line: [160,16]. Pixel-centre conversion subtracts [0.5,0.5].

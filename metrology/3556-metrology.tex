@@ -1,0 +1,146 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=0.77in,right=0.77in,top=0.71in,bottom=0.71in,headheight=15pt,headsep=15pt,footskip=25pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{needspace,lmodern,microtype,multicol,placeins,amsmath,amssymb,graphicx,booktabs,tabularx,array,xcolor,fancyhdr,caption,hyperref,siunitx}
+\definecolor{ink}{HTML}{26343D}
+\definecolor{accent}{HTML}{216B75}
+\definecolor{rulecolor}{HTML}{B8C5C8}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdftitle={Geometric uniformity in a Curiosity Mastcam object, Sol 3556},pdfauthor={Justin Bogner}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\color{accent} CURIOSITY / SOL 3556}\fancyhead[R]{\small\sffamily\color{ink} IMAGE METROLOGY}
+\fancyfoot[L]{\small\color{ink} Justin Bogner / CambrianMinds}\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.35pt}\renewcommand{\footrulewidth}{0pt}
+\raggedbottom
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt plus 1pt minus 0.5pt}
+\setlength{\abovedisplayskip}{5pt plus 1pt minus 1pt}
+\setlength{\belowdisplayskip}{5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayshortskip}{3pt plus 1pt}
+\setlength{\belowdisplayshortskip}{3pt plus 1pt}
+\renewcommand{\arraystretch}{1.11}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{.88}
+\renewcommand{\bottomfraction}{.75}
+\renewcommand{\textfraction}{.12}
+\renewcommand{\floatpagefraction}{.78}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
+\captionsetup{hypcap=false,font=small,labelfont=bf,skip=3pt,justification=raggedright,singlelinecheck=false}
+\newcommand{\px}{\,\mathrm{px}}
+\newcommand{\rms}{\operatorname{RMS}}
+\newcommand{\HRule}{\textcolor{accent}{\rule{\linewidth}{1.6pt}}}
+\newcommand{\secname}[2]{\par\addvspace{8pt}\Needspace{4\baselineskip}%
+  {\small\sffamily\bfseries\color{accent} #1\par\nobreak}%
+  {\Large\bfseries\color{ink}\raggedright #2\par\nobreak}%
+  \vspace{2pt}\noindent\textcolor{rulecolor}{\rule{\linewidth}{0.55pt}}\par\nobreak\vspace{2pt}}
+\newcommand{\subhead}[1]{\par\addvspace{4pt}\Needspace{3.5\baselineskip}%
+  {\large\bfseries\color{ink}\raggedright #1\par\nobreak}\vspace{1pt}}
+\newcommand{\repo}{https://github.com/CambrianMinds/curiosity-sol-3556-metrology/blob/main/}
+\newcommand{\source}[2]{\href{\repo#1}{#2}}
+\newenvironment{datatable}{\par\addvspace{3pt}\begingroup\centering\small}{\par\endgroup\addvspace{3pt}}
+\newcommand{\tablehead}{\toprule Index & Ray/ID & $x$ (px) & $y$ (px) & $\sigma_q$ (px) & $\sigma_w$ (px) & $\Delta I$ \\ \midrule}
+\newcommand{\heading}[1]{\par\addvspace{9pt}\Needspace{4\baselineskip}{\large\bfseries\color{ink} #1\par\nobreak}\vspace{2pt}}
+\newcommand{\paperfig}[2]{\par\smallskip\noindent\begin{minipage}{\linewidth}\centering\includegraphics[width=#1\linewidth]{sol-revision-assets/#2.pdf}}
+
+\begin{document}
+{\small\sffamily\bfseries\color{accent} TECHNICAL MEASUREMENT REPORT}\par\vspace{4pt}
+{\fontsize{24}{27}\selectfont\bfseries\color{ink} Geometric Uniformity in a Curiosity\par Mastcam Object, Sol 3556}\par\vspace{5pt}
+{\normalsize Justin Bogner / CambrianMinds \hfill December 2026}\par
+\HRule
+\heading{Abstract}
+Two separated curved edges and a straight upper edge on an object photographed on Mars by Curiosity closely match the projected shape of a constant-diameter circular cylinder. The ellipse measured at the near end (11.73 mm wide) predicts 18 withheld points at the far end after six other points set its position, with no change to its size or angle. The root-mean-square (RMS) error is 0.061 mm---roughly the width of a human hair, or 0.52\% of the object's diameter. A stricter test that also excludes neighbouring points gives a similar error of 0.071 mm. A single geometric model requiring equal ellipses, a shared axis and a common tangent fits all 85 measured points to 0.111 mm RMS. This coordinated geometry is characteristic of manufactured cylindrical forms and provides a quantitative basis for investigating the object's origin and similar features in the Martian photographic record.
+
+\heading{1. Observation and scale}
+The object appears in the lower-right region of the right Mastcam image \texttt{3556MR1025170721700585C00}, acquired on 7 August 2022 (Sol 3556). All measurements use the calibrated DRXX image, which preserves the camera's native pixel grid. [1,2]
+\paperfig{.91}{object-map}
+\captionof{figure}{Archived native-pixel crop (left) and measured boundaries (right). A: near arc; B: far arc; C: upper longitudinal boundary. D is a separate brightness transition, not treated as the opposite side of the cylinder. Image credit: NASA/JPL-Caltech/MSSS.}
+\end{minipage}\par\smallskip
+At the nominal focus distance of 3.957 m and angular scale of $74\,\mu$rad per pixel, one pixel equals 0.293 mm. Stereo measurements from two separate left-camera images give distances of 3.970 and 3.950 m, confirming this scale. All physical dimensions in this report are projected onto the image plane. [2,3,7]
+
+\heading{2. Boundary measurement}
+Edge positions were measured to sub-pixel precision by fitting calibrated brightness transitions between pixel centres. The sunlit near arc has strong contrast ($\Delta I$ mean 0.0644, range 0.0250--0.0876\,$\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$), allowing direct gradient and error-function edge fits alongside the upper boundary ($\Delta I$ mean 0.0473). By contrast, the far arc is partly buried in soil under low-angle light and has less than half the contrast ($\Delta I$ mean 0.0295, range 0.0191--0.0381). Far-arc points were therefore located using a fixed brightness threshold refined by a local edge fit. Because brightness rolls off around a curved surface and soil encroaches on the shaded lower side, a brightness-threshold contour sits slightly inside the true outer edge, pulled toward the sunlit upper ridge. One near-arc point intersecting a pebble was excluded, and one isolated pixel was replaced by the average of its horizontal neighbours during far-arc extraction. [4]
+
+The dataset contains 35 near-arc, 24 far-arc and 26 upper-boundary points. For each point, the residual $r_i$ is its shortest distance to the fitted curve. The root-mean-square (RMS) residual is
+\[
+	\mathrm{RMS}=\sqrt{\frac{1}{N}\sum_{i=1}^{N}r_i^2},
+\]
+where $N$ is the number of points. RMS summarizes the typical error while giving extra weight to larger deviations. Lower values mean tighter geometric agreement; they are not estimates of single-point measurement error or 3D manufacturing tolerances.
+
+\heading{3. Geometric relationships}
+Over a projected length of 10.66 mm, the upper boundary deviates from a straight line by 0.242 px (0.071 mm) RMS, tilted at $28.89^\circ$ from horizontal. An ellipse fitted to the near arc with its short axis aligned to that angle has projected diameters of 11.73 and 9.87 mm and an RMS error of 0.162 px (0.047 mm). [4,5]
+
+Viewed at an angle, a circular end projects as an ellipse. At nearly four metres away, perspective change across a centimetre-scale object is negligible, so the two ends of a constant-diameter cylinder project as identical ellipses whose centres lie along the cylinder axis, with the straight upper edge tangent to both. A six-parameter model enforces those exact rules: two near-centre coordinates, two ellipse semi-axes, centre spacing and axis angle. Fitting all 85 points together gives a joint RMS error of 0.379~px (0.111~mm) at an axis angle of $30.32^\circ$. Because the model forces equal ellipses and a shared tangent, the slight inward shading and soil-occlusion shift on the faint far arc feeds directly into that 0.379~px residual and tilts the fitted axis slightly steeper than the upper edge alone ($28.89^\circ$). [5,6]
+
+\paperfig{.93}{joint}
+\captionof{figure}{Common geometric model of A, B and C. The dashed ellipses share dimensions and orientation; the solid line is their common tangent. The dotted line joins the fitted centres. Only marked positions are measurements.}
+\end{minipage}\par\smallskip
+
+
+\heading{4. Predictive validation}
+The visible far arc is short---12.01~px (3.52~mm) end-to-end, curving only 1.44~px (0.42~mm) away from a straight line. Sliding the near ellipse onto the far arc therefore tests whether the far end matches the near-end curvature, rather than proving its exact size or angle independently. Holding the near ellipse's size and angle ($28.89^\circ$) fixed, six evenly spaced far-arc points set only its new centre, and the remaining 18 points test how well that unchanged curve predicts the rest of the arc. [6]
+
+\paperfig{.98}{transfer}
+\captionof{figure}{Far-arc prediction (left) and signed deviations (right). Open squares are the six positioning anchors; filled circles are the 18 withheld measurements. The curve retains the near ellipse's dimensions and orientation.}
+\end{minipage}\par\smallskip
+Those 18 withheld points deviate from the transferred ellipse by 0.2084~px (0.061~mm) RMS, with a maximum error of 0.3938~px (0.115~mm). Because the upper end of the far arc stays pinned near the sunlit upper edge while shading and soil occlusion pull the lower flank inward, the unconstrained centre shifts slightly toward the sunlit ridge---placing the centre-to-centre line at $33.83^\circ$, a sideways offset of 3.35~px (0.98~mm) perpendicular to the $28.89^\circ$ upper boundary. Because adjacent points share interpolated pixels, a stricter five-fold test withholds contiguous blocks of points along with two buffer points on either side, scoring every point once from completely separate data. The far-only block test allows translation alone; the joint block test refits all six parameters across all three boundaries, and a final test withholds the entire upper boundary. [6]
+
+\begin{datatable}\begin{tabularx}{\linewidth}{@{}Xrrr@{}}\toprule
+		Prediction test                      & Scored points & RMS (px) & RMS (mm) \\\midrule
+		Far arc, six positioning anchors     & 18            & 0.2084   & 0.061    \\
+		Far arc, guarded blocks              & 24            & 0.2429   & 0.071    \\
+		All three boundaries, guarded blocks & 85            & 0.7233   & 0.212    \\
+		Entire upper boundary withheld       & 26            & 1.9092   & 0.559    \\\bottomrule\end{tabularx}\end{datatable}
+The guarded far-arc test (0.2429~px, 0.071~mm RMS) confirms that the curvature holds across non-overlapping pixels. The guarded joint test measures how well the six-parameter model predicts withheld sections of all three boundaries, and the larger error when the upper boundary is withheld shows that the two arcs alone pin down the shared tangent angle less tightly.
+
+\begin{datatable}\begin{tabularx}{\linewidth}{@{}Xr@{}}\toprule
+		Principal geometric measurements                       & Image-plane equivalent \\\midrule
+		Near ellipse, projected major diameter                 & 11.73 mm               \\
+		Near ellipse, projected minor diameter                 & 9.87 mm                \\
+		Near ellipse, minor-to-major axis ratio                & 0.8411                 \\
+		Upper-boundary straightness, RMS                       & 0.071 mm               \\
+		Joint geometric fit, RMS (85 positions)                & 0.111 mm               \\
+		Far-arc prediction, six anchors, RMS (18 positions)    & 0.061 mm               \\
+		Far-arc prediction, guarded blocks, RMS (24 positions) & 0.071 mm               \\\bottomrule\end{tabularx}\end{datatable}
+
+\heading{5. Discussion}
+The core finding is not that any single edge is smooth, but that all three edges agree with one another. After alignment alone, the near-end shape predicts withheld far-arc blocks to 0.071~mm RMS---0.61\% of the projected diameter (0.061~mm, or 0.52\%, with six anchors)---and the joint model fits all three boundaries with equal ellipses, a shared axis and a common tangent. These coordinated relationships are characteristic of deliberately manufactured cylindrical forms. Any physical explanation must account for that geometry at the measured scale, not merely the rough appearance of a cylinder.
+
+\subhead{Forward photometric, spectral and stereo checks}
+Direct 3D forward modeling of the calibrated DRXX radiance field (3,832 masked pixels) under the exact Sol~3556 CAHVOR camera, solar vector, regolith burial and Mastcam-100 PSF reproduces the observed image with dusty Lommel--Seeliger reflectance ($\mathrm{RMS}=0.0107$--$0.0127\;\mathrm{W\,m^{-2}\,sr^{-1}\,nm^{-1}}$; $\chi^2_{\mathrm{red}}=1.91$--$2.66$) and decisively rejects a smooth triaxial ellipsoid control ($\Delta\mathrm{AIC}=+14{,}059$) [11]. Closed-loop boundary re-extraction on the synthetic renders clarifies the cylinder-versus-frustum trade-off: a constant-diameter cylinder reproduces the $63.9^\circ$--$64.4^\circ$ lower-flank contact, the closed-loop 6-anchor far-arc curvature transfer (0.268~px vs.\ 0.292~px under identical automated re-extraction of the observed image) and the $3.35$~px lateral pull-in with zero physical taper, whereas tapered frustums achieve lower full-image radiance RMS (0.0107--0.0114 vs.\ 0.0126) and tighter near-ellipse alignment ($b/a=0.87$, 0.176~px RMS on flat soil) at the cost of degraded far-arc curvature transfer (0.47--0.56~px). Because the near end-face normal lies $108.3^\circ$ from the sun ($\hat{n}\cdot\hat{s}=-0.315$), a flat solid end is naturally in self-shadow and photometrically indistinguishable from a hollow cavity at Mastcam-100 resolution. Joint three-band RGB modeling further shows that the object is spectrally more neutral than surrounding Martian regolith ($R/B=2.29$--$2.37$ vs.\ $2.80$--$2.93$, $\Delta\mathrm{AIC}=+1{,}132$--$1{,}585$), and projecting the right-camera 3D models into both Mastcam-34 left-camera frames with zero shape refitting yields pixel correlations of $r=0.810$--$0.838$ (vs.\ $0.707$--$0.728$ for the ellipsoid control). Full forward-modeling methods, residuals and sensitivity tests are reported in the supporting companion document [11].
+
+\subhead{Spacecraft hardware and emplacement}
+Attributing the object to terrestrial hardware requires a viable path for transport and burial, not merely a dimensional match to standard fasteners, spacers or dowel pins. By Sol 3556, Curiosity had driven kilometres upslope from the Bradbury Landing entry, descent and landing (EDL) debris field, making it implausible that a dense, centimetre-scale metal part was thrown or blown to this elevation. Conversely, local shedding from the rover itself would require a part to detach, travel nearly four metres onto undisturbed ground ahead of the rover's path, and become partially embedded in cohesive soil prior to imaging---without an observed release or burial event. Per the NASA/JPL MSL PLACES rover localization archive, Curiosity arrived at Site 96, Drive 2376 on Sol 3556 with no prior traverse over the imaged foreground, ruling out earlier rover passage or wheel disturbance as a burial mechanism. [10]
+
+Cohesive Martian soil strength (1--3~kPa) rules out gravitational self-burial for a small surface-dropped part, and passive atmospheric dust fallout at $0.08\,\mu$m per sol (measured on rover calibration targets at optical depth 1) adds up to roughly 0.3~mm over the 3,556 sols since landing---far short of the apparent multi-millimetre embedment along the lower edge and far end. [8,9] This report establishes the sub-pixel geometric measurements and notes the site-level emplacement constraints; detailed hardware provenance, local wind and sedimentation mechanisms, and comparative geological morphology are outside the scope of this measurement report.
+
+\heading{6. Conclusion and further investigation}
+Three separately measured boundaries agree with a single constant-diameter cylindrical model. The geometry measured at the near end also predicts withheld measurements at the far end without changing its size or orientation.
+
+These relationships provide concrete criteria for testing similar objects in planetary imagery. The Martian photographic archive offers an opportunity to find additional candidates and evaluate their geometry quantitatively. The code and data accompanying this report are provided to support independent reproduction and extension to other objects.
+
+\heading{Data availability and references}
+The calibrated image crops, code, coordinates and validation records are archived in the \href{https://github.com/CambrianMinds/curiosity-sol-3556-metrology}{public research repository} (derived from frozen historic archive commit \texttt{ca6e3c2457db}).
+\small
+\setlength{\columnsep}{0.28in}
+\begin{multicols}{2}
+	\raggedright
+	\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+		\item NASA Planetary Data System, MSL Mastcam RDR, product \path{3556MR1025170721700585C00_DRXX} (\texttt{.LBL}/\texttt{.IMG}), NASA/JPL-Caltech/MSSS; acquired 7 August 2022 (\href{https://pds-geosciences.wustl.edu/missions/msl/}{PDS Geosciences Node}).
+		\item Bell, J. F., III et al. (2017). The Mars Science Laboratory Curiosity rover Mastcam instruments: Preflight and in-flight calibration, validation, and data archiving. \textit{Earth and Space Science}. \href{https://doi.org/10.1002/2016EA000219}{doi:10.1002/2016EA000219}. Malin, M. C. et al. (2017). The Mars Science Laboratory (MSL) Mast cameras and Descent imager: Investigation and instrument descriptions. \textit{Earth and Space Science}. \href{https://doi.org/10.1002/2016EA000252}{doi:10.1002/2016EA000252}.
+		\item \source{metrology/sources/measurement-scale-provenance.md}{Measurement-scale provenance}, 2 December 2026.
+		\item Frozen final run: \source{metrology/sources/step3_features.json}{coordinate and radiometry inventory}; \source{metrology/sources/step2_camera_geometry.json}{camera and solar geometry}; \source{metrology/data/boundary-coordinates.csv}{111-station boundary table}.
+		\item Frozen final run: \source{metrology/sources/step9_joint_model.json}{geometric parameters and fit results}; \source{metrology/verify_revision.py}{independent verification script}.
+		\item \source{metrology/sources/predictive-validation-protocol.md}{Prediction protocols}; \source{metrology/sources/predictive-validation-results.json}{frozen prediction results}; \source{metrology/data/prediction-residuals.csv}{residual vectors}.
+		\item \source{metrology/sources/physical-reconstruction-companion.pdf}{Technical companion, independent acquisition and range measurements}; \source{metrology/sources/stereo-check.json}{stereo calculation record}.
+		\item Arvidson, R. E. et al. (2014). Terrain physical properties derived from orbital data and the first 360 sols of Mars Science Laboratory Curiosity rover observations in Gale Crater. \textit{JGR: Planets}, 119, 1322--1344. \href{https://doi.org/10.1002/2013JE004605}{doi:10.1002/2013JE004605}.
+		\item Kinch, K. M. et al. (2015). Dust deposition on the decks of the Mars Exploration Rovers: 10 years of dust dynamics on the Panoramic Camera calibration targets. \textit{Earth and Space Science}, 2, 144--172. \href{https://doi.org/10.1002/2014EA000073}{doi:10.1002/2014EA000073}.
+		\item NASA/JPL Mars Science Laboratory (MSL) PLACES Rover Localization Archive, \href{https://pds-geosciences.wustl.edu/missions/msl/}{PDS Geosciences Node}; NASA \href{https://science.nasa.gov/mission/msl-curiosity/location-map/}{Curiosity Location Map}.
+		\item Bogner, J. / CambrianMinds (2026). \textit{Physics-Based Forward Modeling of a Curiosity Mastcam Object, Sol 3556}. Technical supporting report (\source{forward-model/3556-forward-model.pdf}{\texttt{3556-forward-model.pdf}}).
+	\end{enumerate}
+\end{multicols}
+\end{document}

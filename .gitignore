@@ -1,0 +1,23 @@
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.toc
+*.bbl
+*.blg
+texput.log
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+
+# Release staging archives
+dist/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

@@ -1,0 +1,49 @@
+cff-version: 1.2.0
+message: "If you use these reports, measurements, or forward-modeling code, please cite this archive."
+type: report
+title: "Geometric Uniformity and Physics-Based Forward Modeling of a Curiosity Mastcam Object, Sol 3556"
+version: "1.0.0"
+doi: "10.5281/zenodo.24950324"
+date-released: "2026-12-07"
+authors:
+  - family-names: Bogner
+    given-names: Justin
+    affiliation: CambrianMinds
+repository-code: "https://github.com/CambrianMinds/curiosity-sol-3556-metrology"
+url: "https://github.com/CambrianMinds/curiosity-sol-3556-metrology"
+license:
+  - CC-BY-4.0
+  - MIT
+keywords:
+  - Mars
+  - Curiosity rover
+  - Mastcam
+  - Sol 3556
+  - image metrology
+  - forward modeling
+  - CAHVOR
+  - photometry
+abstract: >-
+  Self-contained, reproducible publication, data, and verification archive for
+  sub-pixel cylindrical image metrology and physics-based 3D photometric,
+  regolith-occlusion, and optical PSF forward modeling of a centimetre-scale
+  object imaged by Curiosity Mastcam-100 on Sol 3556
+  (3556MR1025170721700585C00_DRXX) and corroborated in two independent
+  Mastcam-34 left-camera stereo frames.
+references:
+  - type: article
+    title: "The Mars Science Laboratory Curiosity rover Mastcam instruments: Preflight and in-flight calibration, validation, and data archiving"
+    authors:
+      - family-names: Bell
+        given-names: "J. F., III"
+    journal: "Earth and Space Science"
+    year: 2017
+    doi: "10.1002/2016EA000219"
+  - type: article
+    title: "The Mars Science Laboratory (MSL) Mast cameras and Descent imager: Investigation and instrument descriptions"
+    authors:
+      - family-names: Malin
+        given-names: "M. C."
+    journal: "Earth and Space Science"
+    year: 2017
+    doi: "10.1002/2016EA000252"

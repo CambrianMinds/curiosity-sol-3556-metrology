@@ -1,0 +1,191 @@
+{
+  "conic_models": {
+    "circle": {
+      "n_points": 35,
+      "k_params": 3,
+      "dof": 32,
+      "rms_residual_px": 0.4551,
+      "max_residual_px": 1.16,
+      "chi2": 357.911,
+      "reduced_chi2": 11.1847,
+      "AIC": 363.911,
+      "AICc": 364.685,
+      "BIC": 368.577,
+      "params": {
+        "xc": 1071.3687884324102,
+        "yc": 987.4802147378574,
+        "R": 19.701769881241795,
+        "a": 19.701769881241795,
+        "b": 19.701769881241795,
+        "b_over_a": 1.0,
+        "tilt_deg": 0.0
+      }
+    },
+    "ellipse_fixed_dorsal": {
+      "n_points": 35,
+      "k_params": 4,
+      "dof": 31,
+      "rms_residual_px": 0.1618,
+      "max_residual_px": 0.5147,
+      "chi2": 36.798,
+      "reduced_chi2": 1.187,
+      "AIC": 44.798,
+      "AICc": 46.131,
+      "BIC": 51.019,
+      "params": {
+        "xc": 1069.0769845166114,
+        "yc": 986.526766385217,
+        "a_perp_axis": 20.028974631548266,
+        "b_along_axis": 16.845771691069974,
+        "semi_major": 20.028974631548266,
+        "semi_minor": 16.845771691069974,
+        "b_along_over_a_perp": 0.8410700997411855,
+        "b_over_a": 0.8410700997411855,
+        "fixed_axis_deg": 28.894753769459456,
+        "effective_minor_axis_deg": 28.894753769459456,
+        "implied_circular_tilt_deg": 32.7467073849628
+      }
+    },
+    "ellipse_free": {
+      "n_points": 35,
+      "k_params": 5,
+      "dof": 30,
+      "rms_residual_px": 0.1639,
+      "max_residual_px": 0.5037,
+      "chi2": 37.156,
+      "reduced_chi2": 1.2385,
+      "AIC": 47.156,
+      "AICc": 49.225,
+      "BIC": 54.933,
+      "params": {
+        "xc": 1068.8846304630522,
+        "yc": 985.998049616207,
+        "semi_major": 19.71701608981893,
+        "semi_minor": 16.424047250527718,
+        "b_over_a": 0.8329884793778929,
+        "minor_axis_deg": 32.70420502161883,
+        "major_axis_deg": 122.70420502161883,
+        "implied_circular_tilt_deg": 33.59303776100481
+      }
+    },
+    "parabola": {
+      "n_points": 35,
+      "k_params": 4,
+      "dof": 31,
+      "rms_residual_px": 0.5931,
+      "max_residual_px": 1.2641,
+      "chi2": 596.835,
+      "reduced_chi2": 19.2527,
+      "AIC": 604.835,
+      "AICc": 606.168,
+      "BIC": 611.057,
+      "params": {
+        "vertex_x": 1064.2008716039356,
+        "vertex_y": 968.4403562898398,
+        "curvature_c2_px_inv": 0.03807078267957021,
+        "vertex_radius_of_curvature_px": 13.133431067292275,
+        "axis_angle_deg": 68.6441940399826
+      }
+    },
+    "facets2": {
+      "n_points": 35,
+      "k_params": 4,
+      "dof": 31,
+      "rms_residual_px": 1.4138,
+      "max_residual_px": 2.6793,
+      "chi2": 3565.764,
+      "reduced_chi2": 115.0246,
+      "AIC": 3573.764,
+      "AICc": 3575.097,
+      "BIC": 3579.985,
+      "params": {
+        "vertices_xy": [
+          [
+            1049.1637647883624,
+            993.2253383456228
+          ],
+          [
+            1060.3910662552228,
+            967.0781158863472
+          ],
+          [
+            1091.474421775112,
+            972.2010654656676
+          ]
+        ],
+        "n_segments": 2
+      }
+    },
+    "facets3": {
+      "n_points": 35,
+      "k_params": 6,
+      "dof": 29,
+      "rms_residual_px": 0.6256,
+      "max_residual_px": 1.3628,
+      "chi2": 659.908,
+      "reduced_chi2": 22.7554,
+      "AIC": 671.908,
+      "AICc": 674.908,
+      "BIC": 681.24,
+      "params": {
+        "vertices_xy": [
+          [
+            1050.9037379556678,
+            994.1324808526227
+          ],
+          [
+            1053.467940515379,
+            977.5178619416829
+          ],
+          [
+            1068.4445678988386,
+            965.767606331698
+          ],
+          [
+            1120.6191304741096,
+            988.3075197156094
+          ]
+        ],
+        "n_segments": 3
+      }
+    }
+  },
+  "strict_image_plane_model": {
+    "parameters": [
+      1068.3014502815915,
+      985.9458952707624,
+      19.992536102860335,
+      15.739128268362219,
+      40.862168184378014,
+      0.5290995437651157
+    ],
+    "diagnostics": {
+      "training_objective": 2653.5119783345267,
+      "successful_starts": 3,
+      "bound_hits": [],
+      "params": {
+        "xc": 1068.3014502815915,
+        "yc": 985.9458952707624,
+        "a": 19.992536102860335,
+        "b": 15.739128268362219,
+        "L_proj": 40.862168184378014,
+        "theta_deg": 30.31517080003852
+      }
+    },
+    "rms_px": 0.37882928820435463,
+    "interpretation": "Image-plane baseline; infinite tangent is not a complete finite physical body."
+  },
+  "independent_baselines": {
+    "front_free_ellipse": {
+      "xc": 1068.8846304630522,
+      "yc": 985.998049616207,
+      "a": 19.71701608981893,
+      "b": 16.424047250527718,
+      "minor_axis_deg": 32.70420502161883
+    },
+    "freely_translated_rear_ellipse": {
+      "xc": 1035.976899030477,
+      "yc": 964.4763568082649
+    }
+  }
+}
