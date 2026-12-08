@@ -137,6 +137,29 @@ class TestForwardModel(unittest.TestCase):
             f"shadow_px={out['shadow_frac'].sum():.1f} | rad=[{rad.min():.4f}, {rad.max():.4f}]"
         )
 
+    def test_zero_dn_mask_and_rear_top_geometry(self) -> None:
+        stations = io_pds.load_boundary_stations()
+        md_all = masks.build_fit_mask(self.crop["u"], self.crop["v"], self.crop["lum_rad"], stations)
+        md_clean = masks.build_fit_mask(
+            self.crop["u"], self.crop["v"], self.crop["lum_rad"], stations, rad_rgb=self.crop["rad_rgb"]
+        )
+        self.assertEqual(int(md_all["fit_mask"].sum()), 3832)
+        self.assertEqual(int(md_clean["zero_dn_mask"].sum()), 18)
+        self.assertEqual(int(md_clean["fit_mask"].sum()), 3828)
+
+        # Tilted cylinder rear-rim height above horizontal soil must equal r * sqrt(1 - (k . n)^2)
+        axis_tilted = np.array([0.8, 0.0, 0.6], dtype=np.float64)  # unit vector, k . n = -0.6
+        body = geometry.BodySpec(
+            kind="perp_cylinder",
+            p_near=np.array([0.0, 0.0, 0.0]),
+            axis=axis_tilted,
+            r_near=0.010,
+            length=0.0,
+        )
+        reg = geometry.RegolithSpec(anchor=np.array([0.0, 0.0, 0.0]), normal=np.array([0.0, 0.0, -1.0]))
+        h_top = fit.rear_top_height_above_soil(body, reg)
+        self.assertAlmostEqual(h_top, 0.010 * 0.8, places=12)
+
     def test_synthetic_self_recovery(self) -> None:
         pose = cahvor.compute_initial_cylinder_pose(self.cam, self.sun)
         stations = io_pds.load_boundary_stations()

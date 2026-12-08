@@ -1,4 +1,4 @@
-"""Vectorized Gennery (1992) CAHVOR camera projection and ray generation.
+"""Vectorized Gennery (2006) CAHVOR camera projection and ray generation (with Gennery 1992 linear CAHV).
 
 All 3D coordinates are in ROVER_NAV_FRAME (meters).
 """
@@ -112,14 +112,13 @@ def compute_initial_cylinder_pose(
     sun_dir: np.ndarray,
     range_m: float = 3.957,
 ) -> Dict[str, np.ndarray | float]:
-    """Derive 3D cylinder pose from frozen M1 parameters and test sun vs. near-cap normal.
+    """Derive initial 3D cylinder pose from frozen metrology parameters and test sun vs. near-cap normal.
 
-    Frozen M1 / dorsal-locked near-ellipse parameters:
-      near centre = (1068.3015, 985.9459) px
-      semi-major a = 19.9925 px -> radius ~ 5.85 mm
-      semi-minor b = 15.7391 px (M1) / 16.8458 px (standalone A, b/a = 0.8411)
-      projected spacing L_proj = 40.8622 px -> ~11.97 mm
-      axis angle theta_2d = 30.3152 deg (M1) / 28.8948 deg (dorsal C)
+    Combines the M1 joint near-cap centre and projected spacing:
+      near centre = (1068.3015, 985.9459) px, L_proj = 40.8622 px (~11.97 mm)
+    with the standalone dorsal-locked near-ellipse cross-section and dorsal angle:
+      semi-major a = 20.0290 px, semi-minor b = 16.8458 px (b/a = 0.8411),
+      dorsal angle theta_2d = 28.8948 deg (pure M1 uses a=19.9925, b=15.7391, theta=30.3152 deg).
     """
     u_near, v_near = 1068.3015, 985.9459
     a_px = 20.0290
@@ -169,6 +168,15 @@ def compute_initial_cylinder_pose(
     radius_m = a_px * px_scale_m
     length_m = (l_proj_px * px_scale_m) / max(sin_alpha, 1e-6)
 
+    # Pure M1 pose check (a=19.9925, b=15.7391, theta=30.3152 deg) for completeness
+    cos_m1 = 15.739128268362219 / 19.992536102860335
+    sin_m1 = np.sqrt(max(0.0, 1.0 - cos_m1 * cos_m1))
+    th_m1 = np.radians(30.31517080003852)
+    dir_m1 = -np.cos(th_m1) * e_u - np.sin(th_m1) * e_v
+    dir_m1 /= np.linalg.norm(dir_m1)
+    ax_m1 = cos_m1 * r_near + sin_m1 * dir_m1
+    ax_m1 /= np.linalg.norm(ax_m1)
+
     # Sun direction in step2_camera_geometry.json: check whether sun_dir points TOWARD the sun!
     # In ROVER_NAV_FRAME (+Z is DOWN), sun elevation is +69.8 deg UP, and sun_dir[2] = -0.8198 < 0,
     # confirming sun_dir points FROM ground TOWARD the sun.
@@ -182,6 +190,7 @@ def compute_initial_cylinder_pose(
         "axis_far_closer": axis_far_closer,
         "n_near_away_dot_sun": float(np.dot(n_near_away, sun_dir)),
         "n_near_closer_dot_sun": float(np.dot(n_near_closer, sun_dir)),
+        "n_near_pure_m1_dot_sun": float(np.dot(-ax_m1, sun_dir)),
         "e_u": e_u,
         "e_v": e_v,
     }

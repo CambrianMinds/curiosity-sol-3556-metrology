@@ -55,18 +55,28 @@ def load_left_crop(
     return z[f"{product}_rad_rgb"].copy(), z[f"{product}_lum_rad"].copy()
 
 
-def best_subpixel_correlation(obs: np.ndarray, pred: np.ndarray, max_shift: float = 5.0) -> Dict[str, float]:
-    """Evaluate zero-shift Pearson r and best sub-pixel shift (du, dv) within +/- max_shift px."""
-    def corr_at(a: np.ndarray, b: np.ndarray) -> float:
-        a0 = a - a.mean()
-        b0 = b - b.mean()
-        denom = float(np.sqrt(np.sum(a0 * a0) * np.sum(b0 * b0)))
-        return float(np.sum(a0 * b0) / denom) if denom > 1e-12 else 0.0
-
-    # Trim 6 px border so shifted crops compare identical interior pixels
+def best_subpixel_correlation(
+    obs: np.ndarray,
+    pred: np.ndarray,
+    valid_mask: np.ndarray | None = None,
+    fixed_shift: Tuple[float, float] | None = None,
+    max_shift: float = 5.0,
+) -> Dict[str, float]:
+    """Evaluate zero-shift, frame-locked boresight-shift, and best sub-pixel shift Pearson r and RMS."""
     sl = slice(6, -6)
-    r_zero = corr_at(obs[sl, sl], pred[sl, sl])
-    rms_zero = float(np.sqrt(np.mean((pred[sl, sl] - obs[sl, sl]) ** 2)))
+    vm = np.ones_like(obs[sl, sl], dtype=bool) if valid_mask is None else valid_mask[sl, sl]
+
+    def corr_and_rms(a: np.ndarray, b: np.ndarray) -> Tuple[float, float]:
+        av = a[vm]
+        bv = b[vm]
+        a0 = av - av.mean()
+        b0 = bv - bv.mean()
+        denom = float(np.sqrt(np.sum(a0 * a0) * np.sum(b0 * b0)))
+        r_val = float(np.sum(a0 * b0) / denom) if denom > 1e-12 else 0.0
+        rms_val = float(np.sqrt(np.mean((bv - av) ** 2)))
+        return r_val, rms_val
+
+    r_zero, rms_zero = corr_and_rms(obs[sl, sl], pred[sl, sl])
 
     best_r = r_zero
     best_du, best_dv = 0.0, 0.0
@@ -74,16 +84,30 @@ def best_subpixel_correlation(obs: np.ndarray, pred: np.ndarray, max_shift: floa
     for dv in grid:
         for du in grid:
             shifted = nd_shift(pred, shift=(dv, du), order=1, mode="nearest")
-            r = corr_at(obs[sl, sl], shifted[sl, sl])
+            r, _ = corr_and_rms(obs[sl, sl], shifted[sl, sl])
             if r > best_r:
                 best_r = r
                 best_du, best_dv = float(du), float(dv)
 
     shifted_best = nd_shift(pred, shift=(best_dv, best_du), order=1, mode="nearest")
-    rms_best = float(np.sqrt(np.mean((shifted_best[sl, sl] - obs[sl, sl]) ** 2)))
+    _, rms_best = corr_and_rms(obs[sl, sl], shifted_best[sl, sl])
+
+    if fixed_shift is not None:
+        f_du, f_dv = fixed_shift
+        shifted_fixed = nd_shift(pred, shift=(f_dv, f_du), order=1, mode="nearest")
+        r_fixed, rms_fixed = corr_and_rms(obs[sl, sl], shifted_fixed[sl, sl])
+    else:
+        f_du, f_dv = best_du, best_dv
+        r_fixed, rms_fixed = best_r, rms_best
+
     return {
+        "n_valid_interior_px": int(vm.sum()),
         "r_zero_shift": r_zero,
         "rms_zero_shift": rms_zero,
+        "fixed_du_px": float(f_du),
+        "fixed_dv_px": float(f_dv),
+        "r_fixed_shift": r_fixed,
+        "rms_fixed_shift": rms_fixed,
         "best_du_px": best_du,
         "best_dv_px": best_dv,
         "r_aligned": best_r,
@@ -119,13 +143,14 @@ def run_stereo_projection(out_dir: Path) -> Dict:
         x0, x1 = cx - hw, cx + hw
         y0, y1 = cy - hh, cy + hh
         obs_rgb_crop, obs_crop = load_left_crop(prod, x0, x1, y0, y1, int(cam_l["width"]), int(cam_l["height"]))
+        valid_left_mask = np.all(obs_rgb_crop > 0.0, axis=2)
 
         ss = 6
         rays_l, _, _ = cahvor.build_supersampled_rays(x0, x1, y0, y1, cam_l, ss=ss)
 
         print(f"\n=== Left Stereo Frame: {prod} (baseline={pair['baseline_m']:.4f} m, center=({float(u_c):.2f}, {float(v_c):.2f}) px) ===")
-        print(f"{'Model':30s} | {'r(0-sh)':>7s} | {'RMS(0-sh)':>9s} | {'r(algn)':>7s} | {'RMS(algn)':>9s} | {'shift (du, dv) px'}")
-        print("-" * 92)
+        print(f"{'Model':30s} | {'r(0-sh)':>7s} | {'RMS(0-sh)':>9s} | {'r(lock)':>7s} | {'r(algn)':>7s} | {'RMS(algn)':>9s} | {'shift (du, dv) px'}")
+        print("-" * 102)
 
         pair_res = {
             "product": prod,
@@ -135,6 +160,7 @@ def run_stereo_projection(out_dir: Path) -> Dict:
             "models": {},
         }
         renders_pair = {}
+        raw_preds = {}
 
         for key, title in models_to_project:
             if key not in fit_results:
@@ -158,12 +184,30 @@ def run_stereo_projection(out_dir: Path) -> Dict:
             pred_l = photometry.render_forward_image(
                 cam_l["C"], rays_l, y1 - y0, x1 - x0, ss, sun, body, reg, phot_l
             )["radiance"]
-            renders_pair[key] = pred_l
-            stats = best_subpixel_correlation(obs_crop, pred_l)
+            raw_preds[key] = pred_l
+            stats_pre = best_subpixel_correlation(obs_crop, pred_l, valid_mask=valid_left_mask)
+            pair_res["models"][key] = stats_pre
+
+        # Frame-locked camera-pointing shift (median across rotational-solid models for this stereo pair)
+        rot_keys = [k for k, _ in models_to_project if "ellipsoid" not in k and k in pair_res["models"]]
+        lock_du = float(np.median([pair_res["models"][k]["best_du_px"] for k in rot_keys]))
+        lock_dv = float(np.median([pair_res["models"][k]["best_dv_px"] for k in rot_keys]))
+        pair_res["locked_boresight_shift_px"] = [lock_du, lock_dv]
+
+        for key, title in models_to_project:
+            if key not in raw_preds:
+                continue
+            pred_l = raw_preds[key]
+            stats = best_subpixel_correlation(
+                obs_crop, pred_l, valid_mask=valid_left_mask, fixed_shift=(lock_du, lock_dv)
+            )
             pair_res["models"][key] = stats
+            renders_pair[key] = nd_shift(
+                pred_l, shift=(stats["best_dv_px"], stats["best_du_px"]), order=1, mode="nearest"
+            )
             print(
                 f"{key:30s} | {stats['r_zero_shift']:7.3f} | {stats['rms_zero_shift']:9.5f} | "
-                f"{stats['r_aligned']:7.3f} | {stats['rms_aligned']:9.5f} | "
+                f"{stats['r_fixed_shift']:7.3f} | {stats['r_aligned']:7.3f} | {stats['rms_aligned']:9.5f} | "
                 f"({stats['best_du_px']:+5.2f}, {stats['best_dv_px']:+5.2f})"
             )
 

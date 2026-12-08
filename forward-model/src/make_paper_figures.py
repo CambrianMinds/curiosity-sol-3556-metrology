@@ -14,6 +14,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from scipy.ndimage import shift as nd_shift
+
 import cahvor
 import fit
 import io_pds
@@ -144,7 +146,7 @@ def make_radiance_and_selection(out_dir: Path, fig_dir: Path) -> None:
     ax1.invert_yaxis()
     ax1.set_xlim(0, max(rmss) * 1.12)
     ax1.set_xlabel("Pixel radiance RMS (W m$^{-2}$ sr$^{-1}$ nm$^{-1}$)", fontsize=7.6)
-    ax1.set_title("DRXX radiance RMS (3,832 px)", fontsize=8.3, fontweight="bold")
+    ax1.set_title(f"DRXX radiance RMS ({int(fit_mask.sum()):,} px)", fontsize=8.3, fontweight="bold")
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
 
@@ -170,7 +172,9 @@ def make_rgb_spectral(out_dir: Path, fig_dir: Path) -> None:
     crop = io_pds.load_drxx_crop()
     geom = io_pds.load_camera_geometry()
     stations = io_pds.load_boundary_stations()
-    fit_mask = rgb_spectral.masks.build_fit_mask(crop["u"], crop["v"], crop["lum_rad"], stations)["fit_mask"]
+    fit_mask = rgb_spectral.masks.build_fit_mask(
+        crop["u"], crop["v"], crop["lum_rad"], stations, rad_rgb=crop["rad_rgb"]
+    )["fit_mask"]
 
     cam = geom["camera"]
     sun = geom["sun_dir"]
@@ -226,7 +230,7 @@ def make_rgb_spectral(out_dir: Path, fig_dir: Path) -> None:
     ax_sp.plot(wl, soil_f / soil_f[1], "^-", color=RUST, lw=1.6, ms=4, label="Regolith")
     ax_sp.set_xticks([495, 554, 640])
     ax_sp.set_xticklabels(["B", "G", "R"], fontsize=7.5)
-    ax_sp.set_ylabel("Rel. albedo (G=1)", fontsize=7.2)
+    ax_sp.set_ylabel("Rel. rad. factor (G=1)", fontsize=7.2)
     ax_sp.set_title("Object vs. Soil Spectrum", fontsize=8.0, fontweight="bold")
     ax_sp.grid(True, alpha=0.25)
     ax_sp.legend(fontsize=6.3, frameon=False, loc="upper left")
@@ -307,8 +311,11 @@ def make_stereo_figure(out_dir: Path, fig_dir: Path) -> None:
                 cam_l["C"], rays_l, y1 - y0, x1 - x0, 6, sun, body, reg, phot_l
             )["radiance"]
             st = stereo_res[prod]["models"][key]
+            pred_aligned = nd_shift(
+                pred_l, shift=(st["best_dv_px"], st["best_du_px"]), order=1, mode="nearest"
+            )
             ax = axes[row, col]
-            ax.imshow(pred_l, cmap="gray", vmin=vmin, vmax=vmax, extent=extent, interpolation="nearest")
+            ax.imshow(pred_aligned, cmap="gray", vmin=vmin, vmax=vmax, extent=extent, interpolation="nearest")
             ax.set_title(
                 f"{title}\nr={st['r_aligned']:.3f}, RMS={st['rms_aligned']:.4f}",
                 fontsize=7.3,

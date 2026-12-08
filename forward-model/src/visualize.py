@@ -114,7 +114,7 @@ def generate_figures(out_dir: Path) -> None:
     ax1.set_yticklabels(labels, fontsize=8.5)
     ax1.invert_yaxis()
     ax1.set_xlabel("Pixel Radiance RMS (W m$^{-2}$ sr$^{-1}$ nm$^{-1}$)")
-    ax1.set_title("DRXX Radiance Fit RMS (3,832 ROI pixels)")
+    ax1.set_title(f"DRXX Radiance Fit RMS ({int(fit_mask.sum()):,} ROI pixels)")
     ax1.legend(fontsize=8)
 
     ax2.barh(y_pos, daics, color=colors, alpha=0.85)

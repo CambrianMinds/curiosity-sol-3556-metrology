@@ -46,7 +46,7 @@ EXCLUDED_SUFFIXES = {
     ".blg",
 }
 
-DETERMINISTIC_ZIP_TIME = (2026, 12, 7, 0, 0, 0)
+DETERMINISTIC_ZIP_TIME = (2026, 12, 8, 0, 0, 0)
 
 
 def sha256_file(path: Path) -> str:

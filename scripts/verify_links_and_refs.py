@@ -31,6 +31,11 @@ def iter_tracked_text_files() -> list[Path]:
             for rel in proc.stdout.decode("utf-8").split("\0")
             if rel
         ]
+        extra_md = ROOT / "metrology" / "md-docs"
+        if extra_md.is_dir():
+            for p_md in extra_md.rglob("*.md"):
+                if p_md not in candidates:
+                    candidates.append(p_md)
     else:
         candidates = list(ROOT.rglob("*"))
 

@@ -13,13 +13,16 @@ from geometry import BodySpec, INF, RegolithSpec, intersect_body, intersect_rego
 
 @dataclass
 class PhotometrySpec:
-    """Physical radiometric and optical PSF parameters (in DRXX calibrated radiance units)."""
+    """Physical radiometric and optical PSF parameters (in DRXX calibrated radiance units).
 
-    # Effective solar irradiance * albedo scale (W m^-2 sr^-1 nm^-1)
-    # In DRXX, object bright mean ~ 0.0985, shadow core ~ 0.0136, sunlit soil ~ 0.045-0.060.
+    Note: `albedo_obj`, `albedo_soil`, and `albedo_cap` represent calibrated normal-incidence
+    radiance factors rho = (F_sun / pi) * r_F in W m^-2 sr^-1 nm^-1 (not dimensionless I/F).
+    In DRXX, object bright mean ~ 0.0985, shadow core ~ 0.0136, sunlit soil ~ 0.045-0.060.
+    """
+
     albedo_obj: float = 0.115
     albedo_soil: float = 0.055
-    albedo_cap: Optional[float] = None  # optional distinct albedo for near cap (defaults to albedo_obj)
+    albedo_cap: Optional[float] = None  # optional distinct radiance factor for near cap (defaults to albedo_obj)
     sky_frac: float = 0.14  # diffuse Martian skylight fraction relative to direct sun
     brdf: str = "lambert"  # "lambert", "lommel_seeliger", "oren_nayar", "diffuse_specular"
     # BRDF extra parameters

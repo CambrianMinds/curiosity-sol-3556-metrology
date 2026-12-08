@@ -31,17 +31,20 @@ def main() -> None:
 
     # 2. Verify all 10 radiance-fit models
     min_aic = min(v["aic"] for v in fit_res.values())
+    min_aic_eff = min(v["aic_eff"] for v in fit_res.values())
     assert len(fit_res) == 10
     for key, v in fit_res.items():
-        assert v["n_px"] == 3832
+        assert v["n_px"] == 3828
         rms_s = f"{v['rms_rad']:.5f}"
         c2_s = f"{v['chi2_red']:.2f}"
         aic_s = f"{v['aic']:,.1f}"
         daic_s = f"+{v['aic'] - min_aic:,.0f}" if v["aic"] > min_aic else "0"
+        daic_eff_s = f"+{v['aic_eff'] - min_aic_eff:,.0f}" if v["aic_eff"] > min_aic_eff else "0"
         assert rms_s in tex_text, f"Missing RMS {rms_s} for {key}"
         assert c2_s in tex_text, f"Missing chi2_red {c2_s} for {key}"
         assert aic_s in tex_text, f"Missing AIC {aic_s} for {key}"
         assert daic_s in tex_text, f"Missing dAIC {daic_s} for {key}"
+        assert daic_eff_s in tex_text, f"Missing dAIC_eff {daic_eff_s} for {key}"
 
     # 3. Verify closed-loop metrology table values
     for key in (
@@ -66,6 +69,7 @@ def main() -> None:
         h1 = v["h1_independent_rgb"]
         assert f"{h1['chi2_red']:.2f}" in tex_text, f"Missing RGB chi2_red for {key}"
         assert f"+{v['delta_aic_h0_minus_h1']:,.1f}" in tex_text, f"Missing RGB dAIC for {key}"
+        assert f"+{v['delta_aic_eff_bayer_psf']:,.1f}" in tex_text, f"Missing RGB dAIC_eff for {key}"
         assert f"{h1['obj_ratios']['R/B']:.3f}" in tex_text, f"Missing Obj R/B for {key}"
         assert f"{h1['soil_ratios']['R/B']:.3f}" in tex_text, f"Missing Soil R/B for {key}"
 

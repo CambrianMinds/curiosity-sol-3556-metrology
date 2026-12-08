@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Dict
+from typing import Dict, Optional
 
 import numpy as np
 
@@ -12,13 +12,15 @@ def build_fit_mask(
     v: np.ndarray,
     lum_rad: np.ndarray,
     stations: Dict[str, np.ndarray],
+    rad_rgb: Optional[np.ndarray] = None,
 ) -> Dict[str, np.ndarray]:
     """Construct reproducible pixel masks on the DRXX crop.
 
     Returns dict with:
       - 'roi_mask': pixels within the object + cast-shadow + immediate soil collar
       - 'pebble_mask': explicit background clasts/pebbles excluded from soil residual
-      - 'fit_mask': roi_mask & (~pebble_mask)
+      - 'zero_dn_mask': PDS missing-constant / dark-clipped pixels (DN == 0 in any band)
+      - 'fit_mask': roi_mask & (~pebble_mask) & (~zero_dn_mask)
       - 'object_core_mask': pixels tightly covering the object body & near cap
     """
     # Object core bounding capsule around the A/B/C/D stations
@@ -65,10 +67,16 @@ def build_fit_mask(
     )
     pebble_mask &= dist_abc > 1.5
 
-    fit_mask = roi_mask & (~pebble_mask)
+    if rad_rgb is not None:
+        zero_dn_mask = np.any(rad_rgb <= 0.0, axis=2)
+    else:
+        zero_dn_mask = lum_rad <= 0.0
+
+    fit_mask = roi_mask & (~pebble_mask) & (~zero_dn_mask)
     return {
         "roi_mask": roi_mask,
         "pebble_mask": pebble_mask,
+        "zero_dn_mask": zero_dn_mask,
         "fit_mask": fit_mask,
         "object_core_mask": object_core_mask,
     }

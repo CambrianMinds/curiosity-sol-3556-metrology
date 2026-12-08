@@ -1,9 +1,10 @@
 """Closed-loop A/B/C/D metrology validation on synthetic forward-rendered images.
 
-Runs the exact frozen boundary extractors (dorsal C erf, ventral D erf, near-arc A radial erf,
-far-arc B radial edge/threshold) and Appendix A geometric fits (dorsal-locked ellipse, 6-anchor
-far-arc transfer, lateral pull-in offset) on both the observed DRXX crop and each fitted forward
-render.
+Runs transverse error-function extractors (dorsal C erf, ventral D erf), radial near-arc
+extractor (A radial erf), and threshold-free radial far-arc extractor (B radial erf, suitable for
+arbitrary synthetic render brightness levels without relying on a fixed 0.086 radiance isocontour
+or the [1040, 945] isolated sensor-pixel patch used in the primary metrology archive), plus an
+auxiliary 0.086-isocontour check on the patched observed DRXX image.
 """
 
 from __future__ import annotations
@@ -128,6 +129,45 @@ def extract_radial_arc(
     return np.asarray(pts, dtype=np.float64)
 
 
+def extract_far_arc_isocontour(
+    img_crop: np.ndarray,
+    x0: int,
+    y0: int,
+    center_xy: Tuple[float, float] = (1035.5, 951.2),
+    angles_deg: List[float] | None = None,
+    threshold: float = 0.086,
+    patch_isolated_1040_945: bool = True,
+) -> np.ndarray:
+    """Reproduce the primary metrology report's 0.086-isocontour far-arc extraction (r_iso_px)."""
+    if angles_deg is None:
+        angles_deg = list(range(-170, -50, 5))
+    work = img_crop.copy()
+    if patch_isolated_1040_945:
+        px, py = 1040 - x0, 945 - y0
+        if 1 <= px < work.shape[1] - 1 and 0 <= py < work.shape[0]:
+            work[py, px] = 0.5 * (work[py, px - 1] + work[py, px + 1])
+
+    cx, cy = center_xy
+    r_grid = np.linspace(3.0, 11.0, 161)  # dr = 0.05 px matching step3_features.json
+    dr = r_grid[1] - r_grid[0]
+    fallback = extract_radial_arc(work, x0, y0, center_xy, angles_deg, r_min=3.0, r_max=11.0, grad_sign=-1)
+    pts = []
+    for idx, ang in enumerate(angles_deg):
+        rad = np.radians(ang)
+        dx, dy = np.cos(rad), np.sin(rad)
+        prof = map_coordinates(work, [cy + r_grid * dy - y0, cx + r_grid * dx - x0], order=1, mode="nearest")
+        r_iso = None
+        for k in range(len(r_grid) - 1):
+            if prof[k] >= threshold and prof[k + 1] < threshold:
+                r_iso = float(r_grid[k] + dr * (threshold - prof[k]) / (prof[k + 1] - prof[k]))
+                break
+        if r_iso is not None:
+            pts.append([cx + r_iso * dx, cy + r_iso * dy])
+        else:
+            pts.append(fallback[idx].tolist())
+    return np.asarray(pts, dtype=np.float64)
+
+
 def fit_line_pca(pts: np.ndarray) -> Dict[str, float | np.ndarray]:
     mean = pts.mean(axis=0)
     d = pts - mean
@@ -233,13 +273,37 @@ def main() -> None:
     data = np.load(out_dir / "renders.npz")
     x0, y0 = io_pds.DEFAULT_CROP_X0, io_pds.DEFAULT_CROP_Y0
 
-    keys = ["observed"] + [k for k in data.files if k not in ("observed", "fit_mask", "roi_mask", "pebble_mask")]
+    mask_keys = {"observed", "fit_mask", "roi_mask", "pebble_mask", "zero_dn_mask"}
+    keys = ["observed"] + [k for k in data.files if k not in mask_keys]
     summary = {}
     print(f"{'Image':32s} | {'C_deg':>6s} | {'D_deg':>6s} | {'b/a':>6s} | {'A_rms':>6s} | {'B_test':>6s} | {'c2c':>6s} | {'shift':>6s}")
     print("-" * 96)
     for k in keys:
         m = evaluate_image_metrology(data[k], x0, y0)
-        summary[k] = {kk: vv for kk, vv in m.items() if not kk.startswith("pts_")}
+        entry = {kk: vv for kk, vv in m.items() if not kk.startswith("pts_")}
+        if k == "observed":
+            # Also record the 0.086-isocontour + [1040, 945] patch reference on observed DRXX
+            pts_b_iso = extract_far_arc_isocontour(data[k], x0, y0, patch_isolated_1040_945=True)
+            anchor_idx = [0, 4, 8, 12, 16, 20]
+            test_idx = [i for i in range(len(pts_b_iso)) if i not in anchor_idx]
+            th_c = np.radians(entry["dorsal_theta_deg"])
+            res_b_iso = least_squares(
+                lambda p: signed_ellipse_distance(
+                    pts_b_iso[anchor_idx], np.array([p[0], p[1]]), entry["near_a_px"], entry["near_b_px"], th_c
+                ),
+                x0=[1036.7, 964.8],
+                bounds=([1020.0, 950.0], [1055.0, 985.0]),
+            )
+            iso_resid = signed_ellipse_distance(
+                pts_b_iso[test_idx], res_b_iso.x, entry["near_a_px"], entry["near_b_px"], th_c
+            )
+            entry["far_iso086_6anchor_test_rms_px"] = float(np.sqrt(np.mean(iso_resid ** 2)))
+            diff_b = np.hypot(
+                np.asarray(m["pts_B"])[:, 0] - pts_b_iso[:, 0],
+                np.asarray(m["pts_B"])[:, 1] - pts_b_iso[:, 1],
+            )
+            entry["far_erf_vs_iso086_mean_diff_px"] = float(np.mean(diff_b))
+        summary[k] = entry
         print(
             f"{k:32s} | {m['dorsal_theta_deg']:6.2f} | {m['ventral_theta_deg']:6.2f} | "
             f"{m['near_b_over_a']:6.4f} | {m['near_rms_px']:6.3f} | {m['far_6anchor_test_rms_px']:6.3f} | "

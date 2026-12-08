@@ -91,10 +91,10 @@ def compute_basis_maps(
 
 
 def estimate_band_noise(rad_rgb: np.ndarray, fit_mask: np.ndarray) -> np.ndarray:
-    """Estimate per-band high-frequency background noise std on surrounding soil outside ROI."""
+    """Estimate per-band high-frequency background noise std on surrounding valid (DN > 0) soil outside ROI."""
     sigmas = []
-    # High-pass residual (img - gaussian_smooth) outside object core
-    bg = ~fit_mask
+    valid_px = np.all(rad_rgb > 0.0, axis=2)
+    bg = (~fit_mask) & valid_px
     for b in range(3):
         band = rad_rgb[:, :, b]
         hp = band - gaussian_filter(band, sigma=2.0)
@@ -109,8 +109,9 @@ def fit_spectral_models(
     fit_mask: np.ndarray,
     basis: Dict[str, np.ndarray],
     band_sigmas: np.ndarray,
+    psf_sigma_px: float = fit.INSTRUMENT_PSF_SIGMA_PX,
 ) -> Dict:
-    """Fit H0 (shared object/soil color) vs H1 (independent object vs soil RGB albedos)."""
+    """Fit H0 (shared object/soil color) vs H1 (independent object vs soil RGB radiance factors)."""
     obs = np.stack([rad_rgb[:, :, c][fit_mask] for c in range(3)], axis=0)  # (3, N)
     od = basis["obj_dir"][fit_mask]
     os_ = basis["obj_sky"][fit_mask]
@@ -176,8 +177,18 @@ def fit_spectral_models(
     soil_gb = float(rs[1] / rs[2])
     rel_rgb = (ro / rs) / (ro[1] / rs[1])  # normalized to Green = 1.0
 
+    # Bayer RGGB (1 physical photosite per RGB pixel -> factor 3) + 2D PSF spatial correlation adjustment
+    psf_corr_area = fit.psf_correlation_area_px(psf_sigma_px)
+    bayer_psf_factor = 3.0 * psf_corr_area
+    delta_chi2 = chi2_h0 - chi2_h1
+    delta_chi2_eff = delta_chi2 / bayer_psf_factor
+    delta_aic_eff = delta_chi2_eff + 2.0 * (k_h0 - k_h1)
+
     return {
         "n_pixels_total": int(n_total),
+        "n_spatial_pixels": int(fit_mask.sum()),
+        "bayer_psf_corr_factor": float(bayer_psf_factor),
+        "n_eff_bayer_psf": float(n_total) / bayer_psf_factor,
         "band_noise_sigma": band_sigmas.tolist(),
         "h1_independent_rgb": {
             "k": k_h1,
@@ -202,9 +213,11 @@ def fit_spectral_models(
             "bic": bic_h0,
             "alpha_obj_over_soil": float(sol_h0.x[0]),
         },
-        "delta_chi2_h0_minus_h1": chi2_h0 - chi2_h1,
+        "delta_chi2_h0_minus_h1": delta_chi2,
         "delta_aic_h0_minus_h1": aic_h0 - aic_h1,
         "delta_bic_h0_minus_h1": bic_h0 - bic_h1,
+        "delta_chi2_eff_bayer_psf": delta_chi2_eff,
+        "delta_aic_eff_bayer_psf": delta_aic_eff,
         "pred_rgb": pred_rgb,
     }
 
@@ -214,7 +227,9 @@ def run_rgb_analysis(out_dir: Path) -> Dict:
     crop = io_pds.load_drxx_crop()
     geom = io_pds.load_camera_geometry()
     stations = io_pds.load_boundary_stations()
-    mask_dict = masks.build_fit_mask(crop["u"], crop["v"], crop["lum_rad"], stations)
+    mask_dict = masks.build_fit_mask(
+        crop["u"], crop["v"], crop["lum_rad"], stations, rad_rgb=crop["rad_rgb"]
+    )
     fit_mask = mask_dict["fit_mask"]
 
     cam = geom["camera"]
@@ -251,7 +266,9 @@ def run_rgb_analysis(out_dir: Path) -> Dict:
         basis = compute_basis_maps(
             cam["C"], rays_eval, crop["height"], crop["width"], 6, sun, body, reg, phot
         )
-        spec = fit_spectral_models(crop["rad_rgb"], fit_mask, basis, band_sigmas)
+        spec = fit_spectral_models(
+            crop["rad_rgb"], fit_mask, basis, band_sigmas, psf_sigma_px=fit.INSTRUMENT_PSF_SIGMA_PX
+        )
         pred_rgbs[label] = spec.pop("pred_rgb")
         summary[label] = spec
 
@@ -307,7 +324,7 @@ def run_rgb_analysis(out_dir: Path) -> Dict:
     ax_sp.plot(wavelengths, obj_c / obj_c[1], "s--", color="#00acc1", lw=1.8, label="Object (Cylinder fit)")
     ax_sp.plot(wavelengths, soil_f / soil_f[1], "^-", color="#d84315", lw=2, label="Martian Regolith")
     ax_sp.set_xlabel("Mastcam Bayer Band (nm)")
-    ax_sp.set_ylabel("Relative Albedo (norm. to G=554 nm)")
+    ax_sp.set_ylabel("Rel. radiance factor (norm. G=554 nm)")
     ax_sp.set_title(f"Object vs. Soil Spectrum\n(ΔAIC H0-H1 = +{summary[best_fru]['delta_aic_h0_minus_h1']:.0f})", fontsize=9.5, fontweight="bold")
     ax_sp.set_xticks([495, 554, 640])
     ax_sp.set_xticklabels(["B (495)", "G (554)", "R (640)"])

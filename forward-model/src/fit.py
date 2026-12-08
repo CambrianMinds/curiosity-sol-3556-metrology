@@ -153,6 +153,53 @@ class SceneParameterizer:
         return body, regolith, phot
 
 
+def rear_top_height_above_soil(body: geometry.BodySpec, reg: geometry.RegolithSpec) -> float:
+    """Exact height (meters) of the highest point of the rear terminal rim above the regolith tangent plane."""
+    r_end = float(body.r_far) if (body.kind == "perp_frustum" and body.r_far is not None) else float(body.r_near)
+    e1, e2, k = geometry.orthonormal_basis_from_axis(body.axis)
+    p_far = body.p_near + float(body.length) * k
+    center_h = float(np.dot(p_far - reg.anchor, reg.normal))
+    if body.kind == "ellipsoid":
+        ay = float(body.ellip_ry) if body.ellip_ry is not None else float(body.r_near)
+        # Support function of ellipsoid centered at p_near + 0.5*L*k along reg.normal
+        p_mid = body.p_near + 0.5 * float(body.length) * k
+        mid_h = float(np.dot(p_mid - reg.anchor, reg.normal))
+        rim_amp = float(
+            np.sqrt(
+                (float(body.r_near) * np.dot(e1, reg.normal)) ** 2
+                + (ay * np.dot(e2, reg.normal)) ** 2
+                + (0.5 * float(body.length) * np.dot(k, reg.normal)) ** 2
+            )
+        )
+        return mid_h + rim_amp
+    rtx = float(body.rear_tx) if body.kind == "oblique_cylinder" else 0.0
+    rty = float(body.rear_ty) if body.kind == "oblique_cylinder" else 0.0
+    rim_amp = r_end * float(
+        np.hypot(
+            np.dot(e1 + rtx * k, reg.normal),
+            np.dot(e2 + rty * k, reg.normal),
+        )
+    )
+    return center_h + rim_amp
+
+
+# Measured Mastcam-100 instrument PSF sigma from step3_features.json (mean of dorsal 0.7303 and proximal 0.9191 px)
+INSTRUMENT_PSF_SIGMA_PX = 0.824703
+
+
+def psf_correlation_area_px(psf_sigma_px: float = INSTRUMENT_PSF_SIGMA_PX, max_lag: int = 6) -> float:
+    """Satterthwaite discrete 2D Gaussian noise correlation area sum_{dx,dy} rho(dx,dy)^2 >= 1.
+
+    Uses a fixed instrument PSF width (independent of model parameters) so correlation-adjusted
+    effective likelihoods preserve exact monotonic chi-square ordering across competing models.
+    """
+    if psf_sigma_px <= 1e-4:
+        return 1.0
+    lags = np.arange(-max_lag, max_lag + 1, dtype=np.float64)
+    s1d = float(np.sum(np.exp(-(lags * lags) / (2.0 * psf_sigma_px * psf_sigma_px))))
+    return max(1.0, s1d * s1d)
+
+
 def fit_single_model(
     target_lum: np.ndarray,
     fit_mask: np.ndarray,
@@ -198,9 +245,7 @@ def fit_single_model(
             px_res = (rendered[fit_mask] - obs_vec) / noise_sigma
             # Enforce that the upper arc of the rear terminus remains visibly exposed
             # above the regolith plane (>= 0.30 mm ~ 1 px) to prevent zero-gradient underground drift.
-            r_end = body.r_far if (body.kind == "perp_frustum" and body.r_far is not None) else body.r_near
-            p_far = body.p_near + body.length * body.axis
-            rear_top_z = float(np.dot(p_far - reg.anchor, reg.normal)) + float(r_end)
+            rear_top_z = rear_top_height_above_soil(body, reg)
             min_exposure_m = 0.00030
             pen = max(0.0, (min_exposure_m - rear_top_z) / 0.00020) * 10.0
             return np.append(px_res, pen)
@@ -250,6 +295,10 @@ def fit_single_model(
     chi2_red = chi2 / dof
     aic = chi2 + 2.0 * k
     bic = chi2 + k * float(np.log(n_px))
+    corr_area = psf_correlation_area_px(INSTRUMENT_PSF_SIGMA_PX)
+    n_eff = float(n_px) / corr_area
+    chi2_eff = chi2 / corr_area
+    aic_eff = chi2_eff + 2.0 * k
 
     # Bound hit check
     bound_hits = [
@@ -272,6 +321,10 @@ def fit_single_model(
         "chi2_red": chi2_red,
         "aic": aic,
         "bic": bic,
+        "psf_corr_area_px": corr_area,
+        "n_eff": n_eff,
+        "chi2_eff": chi2_eff,
+        "aic_eff": aic_eff,
         "elapsed_s": elapsed,
         "nfev": total_nfev,
         "status": int(res.status),
@@ -285,10 +338,7 @@ def fit_single_model(
             "r_near_mm": body.r_near * 1e3,
             "r_far_mm": (body.r_far if body.r_far is not None else body.r_near) * 1e3,
             "length_mm": body.length * 1e3,
-            "rear_top_above_soil_mm": (
-                float(np.dot(body.p_near + body.length * body.axis - reg.anchor, reg.normal))
-                + float(body.r_far if (body.kind == "perp_frustum" and body.r_far is not None) else body.r_near)
-            ) * 1e3,
+            "rear_top_above_soil_mm": rear_top_height_above_soil(body, reg) * 1e3,
         },
         "regolith_dict": {
             "anchor": reg.anchor.tolist(),
@@ -315,7 +365,9 @@ def run_suite(output_dir: Path) -> Dict:
     cam = geom["camera"]
     sun = geom["sun_dir"]
     noise_sigma = float(rad_meta["soil_background_highfreq_noise_std_rad"])
-    mask_dict = masks.build_fit_mask(crop["u"], crop["v"], crop["lum_rad"], stations)
+    mask_dict = masks.build_fit_mask(
+        crop["u"], crop["v"], crop["lum_rad"], stations, rad_rgb=crop["rad_rgb"]
+    )
     fit_mask = mask_dict["fit_mask"]
     crop_bounds = (crop["x0"], crop["x1"], crop["y0"], crop["y1"])
     init_pose = cahvor.compute_initial_cylinder_pose(cam, sun)
@@ -374,6 +426,7 @@ def run_suite(output_dir: Path) -> Dict:
         fit_mask=fit_mask,
         roi_mask=mask_dict["roi_mask"],
         pebble_mask=mask_dict["pebble_mask"],
+        zero_dn_mask=mask_dict["zero_dn_mask"],
         **renders,
     )
     return results
