@@ -1,6 +1,6 @@
 # Curiosity Sol 3556: Quantitative Image Metrology & Physics-Based 3D Forward Modeling
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24950324.svg)](https://doi.org/10.5281/zenodo.24950324)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24950323.svg)](https://doi.org/10.5281/zenodo.24950323)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-216B75.svg)
 ![License: CC BY 4.0 / MIT](https://img.shields.io/badge/license-CC%20BY%204.0%20%2F%20MIT-26343D.svg)
 
@@ -96,7 +96,7 @@ python scripts/freeze_archive.py --verify
   institution = {CambrianMinds},
   year        = {2026},
   version     = {1.2.1},
-  doi         = {10.5281/zenodo.24950324},
+  doi         = {10.5281/zenodo.24950323},
   url         = {https://github.com/CambrianMinds/curiosity-sol-3556-metrology}
 }
 ```
