@@ -21,3 +21,6 @@ dist/
 # OS / editor noise
 .DS_Store
 Thumbs.db
+
+# Local working Markdown drafts/mirrors
+md-docs/

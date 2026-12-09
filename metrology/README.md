@@ -31,7 +31,7 @@ python verify_revision.py
 - `build.py`: Cross-platform helper script to verify metrics, run two `pdflatex` passes, and clean auxiliary files (`--clean` to only clean; `--no-verify` to skip verification).
 - `verify_revision.py`: Self-contained verification of every numerical value in `3556-metrology.tex` against the bundled frozen records.
 - `sol-revision-assets/`: Publication figure PDFs included by `3556-metrology.tex` (`object-map.pdf`, `joint.pdf`, `transfer.pdf`).
-- `md-docs/sol_3556_physical_reconstruction_companion.md`: 3D body-model comparisons, left-camera stereo checks, and registered cast-shadow reconstruction notes.
+- `sol_3556_physical_reconstruction_companion.md`: 3D body-model comparisons, left-camera stereo checks, and registered cast-shadow reconstruction notes.
 - Supporting 3D forward-modeling paper: [`../forward-model/3556-forward-model.pdf`](../forward-model/3556-forward-model.pdf) (see [`../forward-model/README.md`](../forward-model/README.md)).
 - `sources/`: Bundled local copies of frozen JSON/Markdown/PDF source and companion records (`step2_camera_geometry.json`, `step3_features.json`, `step9_joint_model.json`, `predictive-validation-results.json`, `stereo-check.json`, `measurement-scale-provenance.md`, `physical-reconstruction-companion.pdf`).
 - `data/boundary-coordinates.csv`: 111 station records (35 A, 24 B, 26 C, 26 D), transcribed from the frozen extraction record at six decimal places. A is in the original unwrapped angular order. B uses retained-group indices 0–23 (original 8–31). C and D retain original station indices.

@@ -11,7 +11,7 @@ python verify_paper.py
 # Verify, compile 3556-forward-model.tex (2 pdflatex passes), and clean aux files
 python build.py
 
-# Run all 5 unit & synthetic self-recovery tests
+# Run all 6 unit & synthetic self-recovery tests
 python -m unittest discover -s tests -v
 ```
 
@@ -24,6 +24,7 @@ python src/fit.py                    # Fit all 10 3D models to 3,828 valid DRXX 
 python src/closed_loop_metrology.py  # Re-run frozen A/B/C/D extractors on synthetic renders
 python src/rgb_spectral.py           # Joint 3-band RGB spectral reflectance test (H1 vs H0)
 python src/stereo_project.py         # Zero-refit Mastcam-34 left-camera stereo projections
+python src/rfar_scan.py              # Appendix A: R_far profile scan, polygon & autocorr checks
 python src/make_paper_figures.py     # Export vector PDF figures into paper-figures/
 python build.py                      # Verify & compile 3556-forward-model.pdf
 ```
@@ -33,7 +34,7 @@ python build.py                      # Verify & compile 3556-forward-model.pdf
 - `3556-forward-model.tex` / `3556-forward-model.pdf`: Supporting technical paper source and compiled PDF.
 - `verify_paper.py` / `build.py`: Automated numerical verification and two-pass `pdflatex` build scripts.
 - `data/calibrated_crops.npz`: Self-contained calibrated Mastcam-100 right and Mastcam-34 left radiance crops.
-- `src/`: Analytic CAHVOR raycaster (`cahvor.py`), 3D geometry primitives (`geometry.py`), Martian photometry & PSF renderer (`photometry.py`), deterministic ROI/pebble mask (`masks.py`), 2-stage TRF inverse fitter (`fit.py`), closed-loop metrology (`closed_loop_metrology.py`), 3-band RGB spectral fitter (`rgb_spectral.py`), stereo projector (`stereo_project.py`), and figure exporters (`visualize.py`, `make_paper_figures.py`).
-- `outputs/`: Frozen JSON fit/metrology/spectral/stereo records, `renders.npz`, and PNG preview figures.
-- `paper-figures/`: Vector PDF figures included by `3556-forward-model.tex`.
+- `src/`: Analytic CAHVOR raycaster (`cahvor.py`), 3D geometry primitives (`geometry.py`), Martian photometry & PSF renderer (`photometry.py`), deterministic ROI/pebble mask (`masks.py`), 2-stage TRF inverse fitter (`fit.py`), closed-loop metrology (`closed_loop_metrology.py`), 3-band RGB spectral fitter (`rgb_spectral.py`), stereo projector (`stereo_project.py`), Appendix A sensitivity scanner (`rfar_scan.py`), and figure exporters (`visualize.py`, `make_paper_figures.py`).
+- `outputs/`: Frozen JSON fit/metrology/spectral/stereo/Appendix A (`rfar_scan_results.json`) records, `renders.npz`, and PNG preview figures.
+- `paper-figures/`: Vector PDF figures included by `3556-forward-model.tex` (including `rfar-profile.pdf`).
 - `tests/test_forward_model.py`: Automated CAHVOR round-trip, analytic intersection, shadow conservation, benchmark, and synthetic self-recovery tests.
