@@ -1,0 +1,46 @@
+{
+  "model": "perp_cylinder_collar_lommel",
+  "k": 18,
+  "n_px": 3828,
+  "r_near_mm": 5.989604919269624,
+  "r_far_mm": 5.989604919269624,
+  "length_mm": 22.02323527274328,
+  "collar_mm": {
+    "mx": 11.621056699804482,
+    "my": 13.99200271736916,
+    "amp": 4.592026355019196,
+    "sig": 7.7228806965227275
+  },
+  "rms_rad": 0.011043058041183535,
+  "chi2": 7707.712346164069,
+  "chi2_red": 2.023021613166422,
+  "aic": 7743.712346164069,
+  "aic_eff": 1839.6319293117294,
+  "delta_aic_vs_flat_cylinder": -2314.604375665581,
+  "delta_aic_eff_vs_flat_cylinder": -535.4976323674555,
+  "delta_aic_vs_flat_frustum": -446.92677433982044,
+  "delta_aic_eff_vs_flat_frustum": -99.98646591242141,
+  "delta_aic_eff_vs_berm_frustum": 101.0085488819791,
+  "bound_hits": [],
+  "closed_loop": {
+    "dorsal_theta_deg": 28.36592502695327,
+    "dorsal_rms_px": 0.3418800835511305,
+    "ventral_theta_deg": 63.58241221193761,
+    "ventral_rms_px": 0.29086459919790203,
+    "near_a_px": 22.46012079734353,
+    "near_b_px": 16.73311149150759,
+    "near_b_over_a": 0.7450143141477091,
+    "near_rms_px": 0.710952064224652,
+    "far_6anchor_test_rms_px": 0.13851743182705462,
+    "far_6anchor_pct_diam": 0.30836306063731805,
+    "c2c_angle_deg": 29.863320304284333,
+    "lateral_shift_px": -1.0838078853937319
+  },
+  "stereo": {
+    "F1_r": 0.8377420390764393,
+    "F1_rms": 0.017048212646670075,
+    "F2_r": 0.8469095670617747,
+    "F2_rms": 0.01422355486342271
+  },
+  "elapsed_s": 42.689247499991325
+}

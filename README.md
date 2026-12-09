@@ -26,6 +26,7 @@ Self-contained, reproducible publication, data, and verification repository inve
 | **Joint 3-band RGB spectral contrast (`H1` vs. `H0`)** | `Obj/Soil = [0.864, 1.000, 1.068]` (~19% less red), **`ΔAIC = +1,243–1,684`** (`ΔAIC_eff = +93–128` Bayer+PSF; `+15.2` empirical) | [`3556-forward-model.pdf`](forward-model/3556-forward-model.pdf) |
 | **Zero-shape-refit Mastcam-34 stereo projections** | **`r = 0.822–0.842`** (vs. `0.718–0.733` ellipsoid), parallax `|du| ≤ 0.75 px` | [`3556-forward-model.pdf`](forward-model/3556-forward-model.pdf) |
 | **Fixed-$R_{\mathrm{far}}$ taper scan & polygon bounds (Appendix A)** | Steep cones (`R_far ≤ 3.0 mm`) exceed observed `0.292 px` far-arc transfer even at zero noise; regular 4–8-gons excluded by `2.8×–10.3×` | [`3556-forward-model.pdf`](forward-model/3556-forward-model.pdf) |
+| **Constant-diameter cylinder + localized soil collar (Appendix B)** | `R = 5.99 mm`, `RMS = 0.01104` (beats flat frustum by `ΔAIC_eff = -98.6`), far-arc `0.139 px`, **#1 stereo** (`F1 r = 0.838`, `F2 r = 0.847`) | [`3556-forward-model.pdf`](forward-model/3556-forward-model.pdf) |
 
 ---
 
@@ -35,7 +36,7 @@ Self-contained, reproducible publication, data, and verification repository inve
    Sub-pixel boundary extraction (near arc A, far arc B, upper longitudinal boundary C), 6-parameter joint cylindrical modeling, out-of-sample 6-anchor and spatially guarded 5-fold block validation, and MSL PLACES site-level emplacement constraints.
 
 2. **Supporting Forward-Modeling Technical Report** — [`forward-model/3556-forward-model.pdf`](forward-model/3556-forward-model.pdf) ([LaTeX source](forward-model/3556-forward-model.tex))  
-   Exact Gennery CAHVOR raytracing (round-trip accuracy `1.03 × 10⁻⁷ px`), Martian BRDF photometry (Lommel–Seeliger, Oren–Nayar, Lambertian, Blinn–Phong), regolith burial, and Mastcam-100 PSF forward rendering across 10 competing 3D models, closed-loop A/B/C/D boundary re-extraction, joint 3-band RGB spectral modeling, zero-shape-refit Mastcam-34 stereo projections, and **Appendix A** (fixed-$R_{\mathrm{far}}$ taper scan, analytic polygonal-facet bounds, and empirical residual autocorrelation sensitivity).
+   Exact Gennery CAHVOR raytracing (round-trip accuracy `1.03 × 10⁻⁷ px`), Martian BRDF photometry (Lommel–Seeliger, Oren–Nayar, Lambertian, Blinn–Phong), regolith burial, and Mastcam-100 PSF forward rendering across 10 competing 3D models, closed-loop A/B/C/D boundary re-extraction, joint 3-band RGB spectral modeling, zero-shape-refit Mastcam-34 stereo projections, **Appendix A** (fixed-$R_{\mathrm{far}}$ taper scan, analytic polygonal-facet bounds, and empirical residual autocorrelation sensitivity), and **Appendix B** (constant-diameter cylinder with a localized `4.59 mm` Gaussian soil collar).
 
 ---
 
@@ -50,8 +51,8 @@ curiosity-sol-3556-metrology/
 │   ├── paper-figures/        #   vector PDF figures for 3556-forward-model.tex,
 │   └── tests/                #   automated unit & synthetic self-recovery tests
 ├── scripts/                  # Deep link/reference auditor & SHA-256 manifest verifier
-├── ARCHIVE_MANIFEST.sha256   # Frozen SHA-256 integrity manifest (76 files)
-├── CITATION.cff              # Machine-readable citation metadata (v1.1.0)
+├── ARCHIVE_MANIFEST.sha256   # Frozen SHA-256 integrity manifest (79 files)
+├── CITATION.cff              # Machine-readable citation metadata (v1.2.0)
 └── requirements.txt          # Python dependencies
 ```
 
@@ -94,7 +95,7 @@ python scripts/freeze_archive.py --verify
   title       = {Geometric Uniformity and Physics-Based Forward Modeling of a Curiosity Mastcam Object, Sol 3556},
   institution = {CambrianMinds},
   year        = {2026},
-  version     = {1.1.0},
+  version     = {1.2.0},
   doi         = {10.5281/zenodo.24950324},
   url         = {https://github.com/CambrianMinds/curiosity-sol-3556-metrology}
 }

@@ -21,6 +21,7 @@ def main() -> None:
         "rgb-spectral.pdf",
         "stereo-projection.pdf",
         "rfar-profile.pdf",
+        "soil-collar.pdf",
     ):
         assert (FIGS / fig).is_file(), f"Missing paper figure: {fig}"
 
@@ -101,6 +102,16 @@ def main() -> None:
     assert f"{emp['a_emp_frustum_berm_px']:.2f}" in tex_text
     assert f"{emp['a_emp_cylinder_flat_px']:.2f}" in tex_text
     assert f"+{emp['rgb_daic_at_3xa_emp_fru']:.1f}" in tex_text
+
+    # 7. Verify Appendix B (constant-diameter cylinder + localized soil collar)
+    sc_res = json.loads((OUT / "soil_collar_results.json").read_text(encoding="utf-8"))
+    assert f"{sc_res['rms_rad']:.5f}" in tex_text
+    assert f"{sc_res['chi2_red']:.2f}" in tex_text
+    assert f"{sc_res['aic']:,.1f}" in tex_text
+    assert f"{sc_res['aic_eff']:,.1f}" in tex_text
+    assert f"{sc_res['closed_loop']['far_6anchor_test_rms_px']:.3f}" in tex_text
+    assert f"{sc_res['stereo']['F1_r']:.3f}" in tex_text
+    assert f"{sc_res['stereo']['F2_r']:.3f}" in tex_text
 
     print("ALL FORWARD-MODEL PAPER METRICS AND VECTOR FIGURES VERIFIED SUCCESSFULLY.")
 

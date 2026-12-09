@@ -187,7 +187,7 @@ All forward-modeling code, unit tests, frozen JSON outputs and vector figures ar
 		\item Hapke, B. (2012). \textit{Theory of Reflectance and Emittance Spectroscopy} (2nd ed.). Cambridge University Press.
 		\item Oren, M., \& Nayar, S. K. (1994). Generalization of Lambert's reflectance model. \textit{Proc.\ SIGGRAPH '94}, 239--246.
 		\item NASA PDS MSL Mastcam-34 left-camera stereo products \texttt{3556ML1025170721006376C00\_DRXX} and \texttt{3556ML1025170731006377C00\_DRXX}.
-		\item Local forward-model records: \path{outputs/fit_results.json}, \path{outputs/closed_loop_metrology.json}, \path{outputs/rgb_spectral_results.json}, \path{outputs/stereo_projection_results.json}, \path{outputs/rfar_scan_results.json}.
+		\item Local forward-model records: \path{outputs/fit_results.json}, \path{outputs/closed_loop_metrology.json}, \path{outputs/rgb_spectral_results.json}, \path{outputs/stereo_projection_results.json}, \path{outputs/rfar_scan_results.json}, \path{outputs/soil_collar_results.json}.
 	\end{enumerate}
 \end{multicols}
 
@@ -221,4 +221,27 @@ On a circular cross-section of radius $R=20.03\px$ (the 35-station near ellipse,
 
 \subhead{A.3 Empirical residual spatial autocorrelation sensitivity}
 Sections~2 and~4 adjust $\Delta\mathrm{AIC}$ using the exact Satterthwaite correlation area for Gaussian-PSF-convolved white noise ($A_{\mathrm{psf}}=4.27\px$). Measuring the full 2D empirical residual autocorrelation ($\mathrm{lag}\le 6$) inside the 3,828-pixel ROI—which also captures unmodeled regolith texture—yields $A_{\mathrm{emp}}=21.66\px$ (frustum-berm), $28.47\px$ (frustum-flat), and $31.11\px$ (cylinder-flat). Substituting $A_{\mathrm{emp}}=21.66$--$31.11\px$ for $A_{\mathrm{psf}}=4.27\px$ preserves every primary conclusion: the smooth ellipsoid remains rejected by $\Delta\mathrm{AIC}_{\mathrm{eff}}=+437$ to $+631$ vs.\ frustum ($+357$ to $+511$ vs.\ cylinder), and three-band RGB spectral contrast ($H_0$ vs.\ $H_1$) remains strongly supported at $\Delta\mathrm{AIC}_{\mathrm{eff}}=+15.2$ under $3A_{\mathrm{emp}}=65.0\px$.
+
+\clearpage
+\heading{Appendix B. Constant-diameter cylinder with a localized soil collar}
+In the main model suite (Sections~2--3), regolith burial was restricted either to a flat tilted plane or to a 3-parameter global quadratic berm dominated by the $\sim 3{,}000$ background regolith pixels. Neither surface can form a localized millimetre-scale mound of soil banking up along the lower flank (Family~D, $63.9^\circ$). To test directly whether localized regolith encroachment accounts for the apparent taper on a constant-diameter cylinder, \path{forward-model/src/soil_collar.py} augments \texttt{perp\_cylinder\_flat\_lommel} with a 4-parameter localized Gaussian soil collar on top of the flat ground plane, $g_z(x,y) = A\exp\!\big(-[(x-m_x)^2+(y-m_y)^2]/(2\sigma^2)\big)$ ($k=18$, matching \texttt{perp\_frustum\_berm\_lommel}), solved via 7 continuous Newton ray-surface steps and evaluated identically on all 3,828 valid DRXX pixels, closed-loop A/B/C/D boundary re-extraction and zero-shape-refit Mastcam-34 stereo projections (\path{outputs/soil_collar_results.json}).
+
+\begin{datatable}\renewcommand{\arraystretch}{0.96}\setlength{\tabcolsep}{2.4pt}\scriptsize\begin{tabularx}{\linewidth}{@{}Xrrrrrrrr@{}}\toprule
+		3D scene model & $k$ & RMS & $\chi^2_{\mathrm{red}}$ & AIC & $\mathrm{AIC}_{\mathrm{eff}}$ & B 6-anc. & F1 $r$ (RMS) & F2 $r$ (RMS) \\\midrule
+		\texttt{perp\_cylinder\_flat\_lommel}    & 14 & 0.01260 & 2.63 & 10,058.3 & 2,374.0 & 0.077 & 0.822 (0.01745) & 0.829 (0.01471) \\
+		\texttt{perp\_frustum\_flat\_lommel}     & 15 & 0.01136 & 2.14 &  8,190.6 & 1,938.2 & 0.486 & 0.836 (0.01726) & 0.842 (0.01444) \\
+		\texttt{perp\_frustum\_berm\_lommel}     & 18 & 0.01073 & 1.91 &  7,312.1 & 1,737.3 & 0.505 & 0.825 (0.01841) & 0.833 (0.01514) \\
+		\textbf{\texttt{perp\_cylinder\_collar\_lommel}} & \textbf{18} & \textbf{0.01104} & \textbf{2.02} & \textbf{7,743.7} & \textbf{1,839.6} & \textbf{0.139} & \textbf{0.838 (0.01705)} & \textbf{0.847 (0.01422)} \\\bottomrule
+\end{tabularx}\end{datatable}
+
+\paperfig{.96}{soil-collar}
+\captionof{figure}{Constant-diameter cylinder with a localized Gaussian soil collar (\texttt{perp\_cylinder\_collar\_lommel}, $R=5.99\;\mathrm{mm}$, $L=22.02\;\mathrm{mm}$, collar height $A=4.59\;\mathrm{mm}$, width $\sigma=7.72\;\mathrm{mm}$, zero bound hits): observed DRXX radiance with A/B/C/D stations (left), $6\times 6$ PSF-convolved forward render (centre), and signed radiance residual inside the 3,828-pixel ROI contour (right).}
+\end{minipage}\par\smallskip
+
+Three concrete results emerge from this head-to-head test:
+\begin{enumerate}\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+	\item \textbf{Radiance improvement without physical taper:} Adding a single $4.59\;\mathrm{mm}$ high, $7.72\;\mathrm{mm}$ wide soil collar banked along the lower flank ($m_x=11.62\;\mathrm{mm}$, $m_y=13.99\;\mathrm{mm}$) drops constant-diameter cylinder radiance RMS from $0.01260$ to $0.01104$ ($\chi^2_{\mathrm{red}}=2.02$, $\Delta\mathrm{AIC}=-2{,}314.6$, $\Delta\mathrm{AIC}_{\mathrm{eff}}=-534.4$), outperforming \path{perp_frustum_flat_lommel} by $\Delta\mathrm{AIC}=-446.9$ ($\Delta\mathrm{AIC}_{\mathrm{eff}}=-98.6$) with zero bound hits and constant radius $R=5.99\;\mathrm{mm}$ ($11.98\;\mathrm{mm}$ diameter).
+	\item \textbf{Best independent Mastcam-34 stereo generalization:} Whereas adding global quadratic berm terms (\path{perp_frustum_berm_lommel}) overfits right-camera background soil texture and degrades left-camera stereo accuracy ($r=0.825/0.833$, $\rms=0.01841/0.01514$), the localized soil collar achieves the highest correlation and lowest calibrated radiance RMS of any model in the archive across \emph{both} independent Mastcam-34 stereo frames with zero shape refitting (Frame~1: $r=0.838$, $\rms=0.01705$; Frame~2: $r=0.847$, $\rms=0.01422$), corroborating that the millimetre-scale soil mound banking up along the lower flank is physically present in 3D.
+	\item \textbf{Preserved boundary invariants:} Under identical threshold-free closed-loop re-extraction, \path{perp_cylinder_collar_lommel} reproduces dorsal angle C ($28.37^\circ$ vs.\ $28.80^\circ$ observed), ventral contact D ($63.58^\circ$ vs.\ $63.91^\circ$), and tight 6-anchor far-arc curvature transfer ($0.139\px$ noiseless, compatible with observed $0.292\px$ under DRXX edge noise, whereas both frustums fail at $0.486$--$0.505\px$), while lifting near-ellipse $b/a$ from $0.7177$ (flat) and $0.6182$ (berm) toward $0.7450$.
+\end{enumerate}
 \end{document}
