@@ -52,7 +52,7 @@ curiosity-sol-3556-metrology/
 │   └── tests/                #   automated unit & synthetic self-recovery tests
 ├── scripts/                  # Deep link/reference auditor & SHA-256 manifest verifier
 ├── ARCHIVE_MANIFEST.sha256   # Frozen SHA-256 integrity manifest (79 files)
-├── CITATION.cff              # Machine-readable citation metadata (v1.2.0)
+├── CITATION.cff              # Machine-readable citation metadata (v1.2.1)
 └── requirements.txt          # Python dependencies
 ```
 
@@ -95,7 +95,7 @@ python scripts/freeze_archive.py --verify
   title       = {Geometric Uniformity and Physics-Based Forward Modeling of a Curiosity Mastcam Object, Sol 3556},
   institution = {CambrianMinds},
   year        = {2026},
-  version     = {1.2.0},
+  version     = {1.2.1},
   doi         = {10.5281/zenodo.24950324},
   url         = {https://github.com/CambrianMinds/curiosity-sol-3556-metrology}
 }
