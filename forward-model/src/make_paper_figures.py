@@ -326,6 +326,63 @@ def make_stereo_figure(out_dir: Path, fig_dir: Path) -> None:
     plt.close(fig)
 
 
+def make_rfar_profile(out_dir: Path, fig_dir: Path) -> None:
+    """Appendix A figure: fixed-R_far profile scan (radiance dAIC_eff vs closed-loop far-arc transfer)."""
+    rfar_path = out_dir / "rfar_scan_results.json"
+    if not rfar_path.is_file():
+        return
+    payload = json.loads(rfar_path.read_text(encoding="utf-8"))
+    rows = payload["rfar_scan"]
+
+    rfar = np.array([r["r_far_mm"] for r in rows], dtype=float)
+    daic_eff = np.array([r["delta_aic_eff"] for r in rows], dtype=float)
+    b_6anc = np.array([r["far_6anchor_test_rms_px"] for r in rows], dtype=float)
+    b_over_a = np.array([r["near_b_over_a"] for r in rows], dtype=float)
+    f2_r = np.array([r["stereo_f2_r"] for r in rows], dtype=float)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.85, 2.55), constrained_layout=True)
+
+    # Left panel: Noiseless closed-loop far-arc transfer vs observed noisy DRXX ceiling (0.292 px)
+    ax1.axhspan(0.292, 0.52, color=CTRL_COL, alpha=0.10, zorder=0)
+    ax1.axhline(0.292, color=CTRL_COL, ls="--", lw=1.1, label="Observed noisy DRXX (0.292 px)")
+    ax1.plot(rfar, b_6anc, "o-", color=ACCENT, lw=1.8, ms=4.5, label="Noiseless render (6-anchor B)")
+    ax1.set_xlabel(r"Fixed far radius $R_{\mathrm{far}}$ (mm)", fontsize=8.2)
+    ax1.set_ylabel("Closed-loop far-arc RMS (px)", fontsize=8.2)
+    ax1.set_title("Far-Arc Curvature Transfer (Noiseless)", fontsize=8.5, fontweight="bold")
+    ax1.set_xlim(2.3, 6.2)
+    ax1.set_ylim(0.05, 0.50)
+    ax1.grid(True, color=RULE, alpha=0.5, lw=0.6)
+    ax1.legend(fontsize=6.8, loc="upper right", frameon=True, facecolor="white", framealpha=0.9)
+    ax1.spines["top"].set_visible(False)
+    ax1.spines["right"].set_visible(False)
+
+    # Right panel: Flat-soil radiance dAIC_eff and near-ellipse b/a
+    ln1 = ax2.plot(rfar, daic_eff, "s-", color=FRUSTUM_COL, lw=1.8, ms=4.5, label=r"Radiance $\Delta\mathrm{AIC}_{\mathrm{eff}}$ (flat soil)")
+    ax2.set_xlabel(r"Fixed far radius $R_{\mathrm{far}}$ (mm)", fontsize=8.2)
+    ax2.set_ylabel(r"$\Delta\mathrm{AIC}_{\mathrm{eff}}$ (vs. $R_{\mathrm{far}}=2.5$ mm)", color=FRUSTUM_COL, fontsize=8.0)
+    ax2.tick_params(axis="y", labelcolor=FRUSTUM_COL)
+    ax2.set_xlim(2.3, 6.2)
+    ax2.set_ylim(-25, 540)
+    ax2.grid(True, color=RULE, alpha=0.5, lw=0.6)
+    ax2.spines["top"].set_visible(False)
+
+    ax2b = ax2.twinx()
+    ln2 = ax2b.plot(rfar, b_over_a, "^--", color=RUST, lw=1.4, ms=4.2, label="Closed-loop near $b/a$")
+    ax2b.axhline(0.8407, color=RUST, ls=":", lw=1.0, alpha=0.75)
+    ax2b.set_ylabel("Near-ellipse $b/a$ (obs. 0.841)", color=RUST, fontsize=8.0)
+    ax2b.tick_params(axis="y", labelcolor=RUST)
+    ax2b.set_ylim(0.65, 0.90)
+    ax2b.spines["top"].set_visible(False)
+
+    lns = ln1 + ln2
+    labs = [l.get_label() for l in lns]
+    ax2.legend(lns, labs, fontsize=6.6, loc="lower right", frameon=True, facecolor="white", framealpha=0.9)
+    ax2.set_title(r"Flat-Soil Radiance vs. Near-End Tilt", fontsize=8.5, fontweight="bold")
+
+    fig.savefig(fig_dir / "rfar-profile.pdf")
+    plt.close(fig)
+
+
 def main() -> None:
     configure_style()
     root = Path(__file__).resolve().parents[1]
@@ -335,7 +392,8 @@ def main() -> None:
     make_radiance_and_selection(out_dir, fig_dir)
     make_rgb_spectral(out_dir, fig_dir)
     make_stereo_figure(out_dir, fig_dir)
-    print(f"Generated 4 vector PDF figures in {fig_dir}")
+    make_rfar_profile(out_dir, fig_dir)
+    print(f"Generated 5 vector PDF figures in {fig_dir}")
 
 
 if __name__ == "__main__":

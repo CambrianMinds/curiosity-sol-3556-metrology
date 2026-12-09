@@ -20,6 +20,7 @@ def main() -> None:
         "model-selection.pdf",
         "rgb-spectral.pdf",
         "stereo-projection.pdf",
+        "rfar-profile.pdf",
     ):
         assert (FIGS / fig).is_file(), f"Missing paper figure: {fig}"
 
@@ -88,6 +89,18 @@ def main() -> None:
         assert f"{s1['rms_aligned']:.5f}" in tex_text, f"Missing F1 RMS for {key}"
         assert f"{s2['r_aligned']:.3f}" in tex_text, f"Missing F2 r for {key}"
         assert f"{s2['rms_aligned']:.5f}" in tex_text, f"Missing F2 RMS for {key}"
+
+    # 6. Verify Appendix A (R_far profile scan, polygon bounds, empirical autocorr)
+    rfar_res = json.loads((OUT / "rfar_scan_results.json").read_text(encoding="utf-8"))
+    for row in rfar_res["rfar_scan"]:
+        assert f"{row['rms_rad']:.5f}" in tex_text, f"Missing R_far scan RMS for {row['r_far_mm']}"
+        assert f"{row['far_6anchor_test_rms_px']:.3f}" in tex_text, f"Missing R_far B_6anc for {row['r_far_mm']}"
+    for p in rfar_res["polygon_bounds_R20_029px"]:
+        assert f"{p['rms_px']:.3f}" in tex_text, f"Missing polygon RMS for n={p['n_sides']}"
+    emp = rfar_res["empirical_autocorr_sensitivity"]
+    assert f"{emp['a_emp_frustum_berm_px']:.2f}" in tex_text
+    assert f"{emp['a_emp_cylinder_flat_px']:.2f}" in tex_text
+    assert f"+{emp['rgb_daic_at_3xa_emp_fru']:.1f}" in tex_text
 
     print("ALL FORWARD-MODEL PAPER METRICS AND VECTOR FIGURES VERIFIED SUCCESSFULLY.")
 

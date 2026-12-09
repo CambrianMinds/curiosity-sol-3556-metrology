@@ -187,7 +187,38 @@ All forward-modeling code, unit tests, frozen JSON outputs and vector figures ar
 		\item Hapke, B. (2012). \textit{Theory of Reflectance and Emittance Spectroscopy} (2nd ed.). Cambridge University Press.
 		\item Oren, M., \& Nayar, S. K. (1994). Generalization of Lambert's reflectance model. \textit{Proc.\ SIGGRAPH '94}, 239--246.
 		\item NASA PDS MSL Mastcam-34 left-camera stereo products \texttt{3556ML1025170721006376C00\_DRXX} and \texttt{3556ML1025170731006377C00\_DRXX}.
-		\item Local forward-model records: \path{outputs/fit_results.json}, \path{outputs/closed_loop_metrology.json}, \path{outputs/rgb_spectral_results.json}, \path{outputs/stereo_projection_results.json}.
+		\item Local forward-model records: \path{outputs/fit_results.json}, \path{outputs/closed_loop_metrology.json}, \path{outputs/rgb_spectral_results.json}, \path{outputs/stereo_projection_results.json}, \path{outputs/rfar_scan_results.json}.
 	\end{enumerate}
 \end{multicols}
+
+\clearpage
+\heading{Appendix A. Taper profile scan, polygonal bounds and empirical residual correlation}
+To bound the three principal sensitivity questions raised by Sections~2--4 without altering the main model suite, \path{forward-model/src/rfar_scan.py} records three deterministic checks in \path{outputs/rfar_scan_results.json}.
+
+\subhead{A.1 Fixed-$R_{\mathrm{far}}$ profile scan (flat soil, Lommel--Seeliger)}
+Holding $R_{\mathrm{far}}$ fixed from $2.5$ to $6.0\;\mathrm{mm}$ in $0.5\;\mathrm{mm}$ steps ($k=14$ free parameters, $6\times 6$ final evaluation, identical 3,828-pixel ROI and locked Mastcam-34 boresight shifts) maps the continuous transition between the tapered frustum and the constant-diameter cylinder:
+
+\begin{datatable}\renewcommand{\arraystretch}{0.92}\setlength{\tabcolsep}{3.4pt}\footnotesize\begin{tabularx}{\linewidth}{@{}Xrrrrrrrrrr@{}}\toprule
+		$R_{\mathrm{far}}$ (mm) & $R_{\mathrm{near}}$ & $L$ (mm) & $\alpha$ ($^\circ$) & RMS & $\chi^2_{\mathrm{red}}$ & $\Delta\mathrm{AIC}_{\mathrm{eff}}$ & Near $b/a$ & A RMS & B 6-anc. & F2 $r$ \\\midrule
+		2.5 & 5.98 & 22.6 & 8.76 & 0.01136 & 2.14 &   0.0 & 0.8638 & 0.185 & 0.453 & 0.842 \\
+		3.0 & 5.97 & 22.2 & 7.61 & 0.01154 & 2.21 & +61.8 & 0.8275 & 0.369 & 0.309 & 0.840 \\
+		3.5 & 6.09 & 21.6 & 6.81 & 0.01182 & 2.31 &+156.2 & 0.7959 & 0.441 & 0.242 & 0.836 \\
+		4.0 & 6.17 & 21.0 & 5.88 & 0.01214 & 2.44 &+272.0 & 0.7317 & 0.627 & 0.184 & 0.832 \\
+		4.5 & 6.15 & 20.4 & 4.63 & 0.01244 & 2.56 &+380.0 & 0.7189 & 0.650 & 0.132 & 0.829 \\
+		5.0 & 6.19 & 19.8 & 3.45 & 0.01272 & 2.68 &+485.2 & 0.7033 & 0.659 & 0.102 & 0.825 \\
+		5.5 & 6.27 & 19.5 & 2.26 & 0.01240 & 2.55 &+364.2 & 0.7632 & 0.433 & 0.165 & 0.831 \\
+		6.0 & 6.24 & 18.7 & 0.74 & 0.01256 & 2.62 &+425.3 & 0.7107 & 0.621 & 0.129 & 0.829 \\\bottomrule
+\end{tabularx}\end{datatable}
+
+\paperfig{.78}{rfar-profile}
+\captionof{figure}{Fixed-$R_{\mathrm{far}}$ profile scan. Left: noiseless closed-loop 6-anchor far-arc transfer RMS against the noisy observed DRXX threshold-free benchmark ($0.292\px$; shaded region exceeds observed noise-plus-geometry error). Right: flat-soil radiance $\Delta\mathrm{AIC}_{\mathrm{eff}}$ and closed-loop near-ellipse $b/a$ (observed $0.8407$ dotted).}
+\end{minipage}\par\smallskip
+
+Because real DRXX edge noise adds in quadrature to noiseless synthetic render error, steep tapers ($R_{\mathrm{far}}\le 3.0\;\mathrm{mm}$, $\alpha\ge 7.6^\circ$) already exceed the noisy observed far-arc transfer ($0.292\px$) at zero noise ($0.309$--$0.453\px$) and are disfavored by the far-arc geometry. Conversely, for $R_{\mathrm{far}}\ge 4.0\;\mathrm{mm}$ (noiseless transfer $0.102$--$0.184\px$), flat-soil radiance RMS plateaus at $0.0121$--$0.0127$ while the flat regolith plane pitches the axis steeper ($b/a=0.70$--$0.76$) to intersect the $63.9^\circ$ flank. Across the full scan, Mastcam-34 stereo correlation stays tightly bounded at $r=0.825$--$0.842$ (vs.\ $0.733$ ellipsoid).
+
+\subhead{A.2 Analytic polygonal-facet exclusion on the near arc}
+On a circular cross-section of radius $R=20.03\px$ (the 35-station near ellipse, observed $\rms=0.162\px$ over $175^\circ$), a regular $n$-gon has radial profile $r(\theta)=R\cos(\pi/n)/\cos\theta$, peak-to-valley sagitta $R[1-\cos(\pi/n)]$, and minimum-RMS deviation from its best-fit circle: $n=4$ ($5.87\px$ sagitta, $1.671\px$ RMS), $n=5$ ($3.83\px$, $1.111\px$), $n=6$ ($2.68\px$, $0.786\px$), $n=8$ ($1.52\px$, $0.450\px$), and $n=12$ ($0.68\px$, $0.203\px$). Because the Mastcam-100 PSF ($\sigma_{\mathrm{inst}}=0.825\px$) cannot erase multi-pixel facet sagittas, regular 4- to 8-sided polygonal crystal or columnar-jointing cross-sections are excluded by $2.8\times$ to $10.3\times$ in near-arc RMS.
+
+\subhead{A.3 Empirical residual spatial autocorrelation sensitivity}
+Sections~2 and~4 adjust $\Delta\mathrm{AIC}$ using the exact Satterthwaite correlation area for Gaussian-PSF-convolved white noise ($A_{\mathrm{psf}}=4.27\px$). Measuring the full 2D empirical residual autocorrelation ($\mathrm{lag}\le 6$) inside the 3,828-pixel ROI—which also captures unmodeled regolith texture—yields $A_{\mathrm{emp}}=21.66\px$ (frustum-berm), $28.47\px$ (frustum-flat), and $31.11\px$ (cylinder-flat). Substituting $A_{\mathrm{emp}}=21.66$--$31.11\px$ for $A_{\mathrm{psf}}=4.27\px$ preserves every primary conclusion: the smooth ellipsoid remains rejected by $\Delta\mathrm{AIC}_{\mathrm{eff}}=+437$ to $+631$ vs.\ frustum ($+357$ to $+511$ vs.\ cylinder), and three-band RGB spectral contrast ($H_0$ vs.\ $H_1$) remains strongly supported at $\Delta\mathrm{AIC}_{\mathrm{eff}}=+15.2$ under $3A_{\mathrm{emp}}=65.0\px$.
 \end{document}

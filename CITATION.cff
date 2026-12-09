@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use these reports, measurements, or forward-modeling code, please cite this archive."
 type: report
 title: "Geometric Uniformity and Physics-Based Forward Modeling of a Curiosity Mastcam Object, Sol 3556"
-version: "1.0.1"
+version: "1.1.0"
 doi: "10.5281/zenodo.24950324"
-date-released: "2026-12-08"
+date-released: "2026-12-09"
 authors:
   - family-names: Bogner
     given-names: Justin
